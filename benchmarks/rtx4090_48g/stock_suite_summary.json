@@ -1,0 +1,242 @@
+{
+  "mode": "stock",
+  "started_at": "2026-12-06 11:15:33",
+  "groups": {
+    "b1_h3_5s": {
+      "csv": "stock_h3_5s.csv",
+      "runs": [
+        {
+          "label": "stock_h3_5s_seed_1001",
+          "prompt_id": "0e6cef2f-9aee-4efa-ae68-971ebefaa67e",
+          "wall_s": 485.88,
+          "comfy_exec_s": 484.67,
+          "outputs": [
+            "unlock_bench/stock_h3_5s_seed_1001_00001_.mp4"
+          ],
+          "telemetry": {
+            "samples_total": 950,
+            "samples_active": 941,
+            "avg_pwr_w": 440.29,
+            "max_pwr_w": 461.69,
+            "avg_core_mhz": 2650.9,
+            "min_core_mhz": 2355.0,
+            "max_core_mhz": 2775.0,
+            "min_mem_mhz": 10251.0,
+            "avg_core_c": 64.4,
+            "max_core_c": 67.0,
+            "avg_hot_c": 81.9,
+            "max_hot_c": 86.0,
+            "avg_vram_c": 56.9,
+            "max_vram_c": 62.0,
+            "max_fan_pct": 0.0,
+            "max_vram_mib": 48249.0,
+            "sw_pwr_cap_pct": 55.05,
+            "sw_thm_pct": 0.0,
+            "hw_thm_pct": 0.0,
+            "thermal_alarms": 0
+          }
+        },
+        {
+          "label": "stock_h3_5s_seed_1002",
+          "prompt_id": "9aaefdca-0645-4ec5-9aff-1b7568a3905b",
+          "wall_s": 487.69,
+          "comfy_exec_s": 485.37,
+          "outputs": [
+            "unlock_bench/stock_h3_5s_seed_1002_00001_.mp4"
+          ],
+          "telemetry": {
+            "samples_total": 954,
+            "samples_active": 943,
+            "avg_pwr_w": 439.68,
+            "max_pwr_w": 461.31,
+            "avg_core_mhz": 2648.9,
+            "min_core_mhz": 2355.0,
+            "max_core_mhz": 2775.0,
+            "min_mem_mhz": 10251.0,
+            "avg_core_c": 64.7,
+            "max_core_c": 67.0,
+            "avg_hot_c": 82.3,
+            "max_hot_c": 86.0,
+            "avg_vram_c": 58.0,
+            "max_vram_c": 62.0,
+            "max_fan_pct": 0.0,
+            "max_vram_mib": 48249.0,
+            "sw_pwr_cap_pct": 55.57,
+            "sw_thm_pct": 0.0,
+            "hw_thm_pct": 0.0,
+            "thermal_alarms": 0
+          }
+        }
+      ],
+      "overall_telemetry": {
+        "samples_total": 1915,
+        "samples_active": 1884,
+        "avg_pwr_w": 439.99,
+        "max_pwr_w": 461.69,
+        "avg_core_mhz": 2649.9,
+        "min_core_mhz": 2355.0,
+        "max_core_mhz": 2775.0,
+        "min_mem_mhz": 10251.0,
+        "avg_core_c": 64.6,
+        "max_core_c": 67.0,
+        "avg_hot_c": 82.1,
+        "max_hot_c": 86.0,
+        "avg_vram_c": 57.4,
+        "max_vram_c": 62.0,
+        "max_fan_pct": 0.0,
+        "max_vram_mib": 48249.0,
+        "sw_pwr_cap_pct": 55.31,
+        "sw_thm_pct": 0.0,
+        "hw_thm_pct": 0.0,
+        "thermal_alarms": 0
+      }
+    },
+    "b2_h3_10s": {
+      "csv": "stock_h3_10s.csv",
+      "runs": [
+        {
+          "label": "stock_h3_10s_seed_1001",
+          "prompt_id": "b9c0df3f-1c80-4a3f-bf2a-581e5498bced",
+          "wall_s": 1397.97,
+          "comfy_exec_s": 1395.91,
+          "outputs": [
+            "unlock_bench/stock_h3_10s_seed_1001_00001_.mp4"
+          ],
+          "telemetry": {
+            "samples_total": 2733,
+            "samples_active": 2716,
+            "avg_pwr_w": 437.13,
+            "max_pwr_w": 463.25,
+            "avg_core_mhz": 2682.1,
+            "min_core_mhz": 2400.0,
+            "max_core_mhz": 2790.0,
+            "min_mem_mhz": 10251.0,
+            "avg_core_c": 64.8,
+            "max_core_c": 67.0,
+            "avg_hot_c": 83.3,
+            "max_hot_c": 87.0,
+            "avg_vram_c": 55.8,
+            "max_vram_c": 62.0,
+            "max_fan_pct": 0.0,
+            "max_vram_mib": 48241.0,
+            "sw_pwr_cap_pct": 32.07,
+            "sw_thm_pct": 0.0,
+            "hw_thm_pct": 0.0,
+            "thermal_alarms": 0
+          }
+        }
+      ],
+      "overall_telemetry": {
+        "samples_total": 2733,
+        "samples_active": 2716,
+        "avg_pwr_w": 437.13,
+        "max_pwr_w": 463.25,
+        "avg_core_mhz": 2682.1,
+        "min_core_mhz": 2400.0,
+        "max_core_mhz": 2790.0,
+        "min_mem_mhz": 10251.0,
+        "avg_core_c": 64.8,
+        "max_core_c": 67.0,
+        "avg_hot_c": 83.3,
+        "max_hot_c": 87.0,
+        "avg_vram_c": 55.8,
+        "max_vram_c": 62.0,
+        "max_fan_pct": 0.0,
+        "max_vram_mib": 48241.0,
+        "sw_pwr_cap_pct": 32.07,
+        "sw_thm_pct": 0.0,
+        "hw_thm_pct": 0.0,
+        "thermal_alarms": 0
+      }
+    },
+    "c_t8": {
+      "csv": "stock_t8.csv",
+      "runs": [
+        {
+          "label": "stock_t8_seed_1001",
+          "prompt_id": "7ee4132b-6d45-4381-83e3-a1d028a93dbe",
+          "wall_s": 330.56,
+          "comfy_exec_s": 329.44,
+          "outputs": [
+            "unlock_bench/stock_t8_seed_1001_00001_.mp4"
+          ],
+          "telemetry": {
+            "samples_total": 646,
+            "samples_active": 635,
+            "avg_pwr_w": 428.02,
+            "max_pwr_w": 463.04,
+            "avg_core_mhz": 2676.1,
+            "min_core_mhz": 2445.0,
+            "max_core_mhz": 2790.0,
+            "min_mem_mhz": 10251.0,
+            "avg_core_c": 60.9,
+            "max_core_c": 64.0,
+            "avg_hot_c": 78.7,
+            "max_hot_c": 84.0,
+            "avg_vram_c": 53.2,
+            "max_vram_c": 58.0,
+            "max_fan_pct": 0.0,
+            "max_vram_mib": 48339.0,
+            "sw_pwr_cap_pct": 45.35,
+            "sw_thm_pct": 0.0,
+            "hw_thm_pct": 0.0,
+            "thermal_alarms": 0
+          }
+        },
+        {
+          "label": "stock_t8_seed_1002",
+          "prompt_id": "7822bb1b-4934-4c49-bff3-f64586517f24",
+          "wall_s": 329.96,
+          "comfy_exec_s": 327.95,
+          "outputs": [
+            "unlock_bench/stock_t8_seed_1002_00001_.mp4"
+          ],
+          "telemetry": {
+            "samples_total": 645,
+            "samples_active": 636,
+            "avg_pwr_w": 429.15,
+            "max_pwr_w": 460.23,
+            "avg_core_mhz": 2671.9,
+            "min_core_mhz": 2445.0,
+            "max_core_mhz": 2775.0,
+            "min_mem_mhz": 10251.0,
+            "avg_core_c": 62.4,
+            "max_core_c": 65.0,
+            "avg_hot_c": 80.1,
+            "max_hot_c": 86.0,
+            "avg_vram_c": 55.2,
+            "max_vram_c": 60.0,
+            "max_fan_pct": 0.0,
+            "max_vram_mib": 48339.0,
+            "sw_pwr_cap_pct": 45.13,
+            "sw_thm_pct": 0.0,
+            "hw_thm_pct": 0.0,
+            "thermal_alarms": 0
+          }
+        }
+      ],
+      "overall_telemetry": {
+        "samples_total": 1303,
+        "samples_active": 1271,
+        "avg_pwr_w": 428.58,
+        "max_pwr_w": 463.04,
+        "avg_core_mhz": 2674.0,
+        "min_core_mhz": 2445.0,
+        "max_core_mhz": 2790.0,
+        "min_mem_mhz": 10251.0,
+        "avg_core_c": 61.6,
+        "max_core_c": 65.0,
+        "avg_hot_c": 79.4,
+        "max_hot_c": 86.0,
+        "avg_vram_c": 54.2,
+        "max_vram_c": 60.0,
+        "max_fan_pct": 0.0,
+        "max_vram_mib": 48339.0,
+        "sw_pwr_cap_pct": 45.24,
+        "sw_thm_pct": 0.0,
+        "hw_thm_pct": 0.0,
+        "thermal_alarms": 0
+      }
+    }
+  }
+}

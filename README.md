@@ -1,10 +1,14 @@
 # rtx-sweetspot-kit
 
+<p align="center">
+  <b>简体中文</b> | <b><a href="README_EN.md">English</a></b>
+</p>
+
 > **全系 NVIDIA RTX 显卡（30 / 40 / 50 系）官方甜点功耗一键助手 + Ubuntu RTX 30/40 分级安全算力解锁工具箱**  
 > 由 **「卓伦的AI折腾记」** 开源维护（MIT License） · **欢迎所有实测机主通过 Issues / PR 上传你的测试结果共建社区数据库！**
 
 > ### ⚠️ 数据来源严格分级声明（绝不混淆！）
-> - 🟢 **RTX 4090（`380W / 390W / 400W`）**：**卓伦亲手实机精测数据**（RTX 4090 48G + 0.5 秒 BAR0 物理寄存器全量录盘 + 17 分钟长烤机 + $R^2=0.997$ 热稳态回归验真）。
+> - 🟢 **RTX 4090（`380W / 390W / 400W`）**：**卓伦亲手实机精测数据**（RTX 4090 48G + 0.5 秒 BAR0 物理寄存器全量录盘 + 17 分钟长烤机 + $R^2=0.997$ 热稳态回归验真；原始 JSON 数据均已公开在 [`benchmarks/rtx4090_48g/`](benchmarks/rtx4090_48g/) 可复核）。
 > - ⚪ **其余 18 款热门型号**：**公开权威媒体收集整理的参考数据**（出处均已逐项标注：ComputerBase / TechPowerUp / der8auer / Igor's LAB，非本机实测）。
 > - 🔵 **社区实测共建**：欢迎大家用本工具测完自己的显卡后，点击仓库顶部 **`Issues` → `📊 提交你的显卡实测数据`** 上传实机成绩（或提 PR 到 [`community_benchmarks/`](community_benchmarks/README.md)），审核核验后将**把你的实测数据与 GitHub ID 收录上榜并逐步替换收集数据！**
 

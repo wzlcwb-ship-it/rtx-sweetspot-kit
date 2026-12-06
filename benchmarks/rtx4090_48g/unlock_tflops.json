@@ -1,0 +1,70 @@
+{
+  "tag": "unlock",
+  "timestamp": "2026-12-06 13:16:30",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "fp32_accum_strict": true,
+  "benchmarks": [
+    {
+      "mode": "BF16_FP32acc",
+      "shape": "4096x4096x4096",
+      "tflops": 147.42,
+      "ms": 0.932
+    },
+    {
+      "mode": "BF16_FP32acc",
+      "shape": "8192x8192x8192",
+      "tflops": 149.73,
+      "ms": 7.343
+    },
+    {
+      "mode": "BF16_FP32acc",
+      "shape": "12288x12288x12288",
+      "tflops": 249.97,
+      "ms": 14.845
+    },
+    {
+      "mode": "FP16_FP32acc",
+      "shape": "4096x4096x4096",
+      "tflops": 154.31,
+      "ms": 0.891
+    },
+    {
+      "mode": "FP16_FP32acc",
+      "shape": "8192x8192x8192",
+      "tflops": 174.22,
+      "ms": 6.311
+    },
+    {
+      "mode": "FP16_FP32acc",
+      "shape": "12288x12288x12288",
+      "tflops": 180.09,
+      "ms": 20.606
+    },
+    {
+      "mode": "TF32_FP32acc",
+      "shape": "4096x4096x4096",
+      "tflops": 136.84,
+      "ms": 1.004
+    },
+    {
+      "mode": "TF32_FP32acc",
+      "shape": "8192x8192x8192",
+      "tflops": 141.9,
+      "ms": 7.749
+    },
+    {
+      "mode": "TF32_FP32acc",
+      "shape": "12288x12288x12288",
+      "tflops": 125.17,
+      "ms": 29.647
+    },
+    {
+      "mode": "FP16_FP16acc_ctrl",
+      "shape": "8192x8192x8192",
+      "tflops": 169.27,
+      "ms": 6.496
+    }
+  ]
+}

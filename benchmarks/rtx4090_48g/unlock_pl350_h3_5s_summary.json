@@ -1,0 +1,60 @@
+{
+  "mode": "unlock_pl350",
+  "power_limit_w": 350.0,
+  "csv": "unlock_pl350_h3_5s.csv",
+  "run": {
+    "label": "unlock_pl350_h3_5s_seed_1001",
+    "prompt_id": "8826b790-58c1-4196-b346-c3d407bbc57c",
+    "wall_s": 438.75,
+    "comfy_exec_s": 436.84,
+    "outputs": [
+      "unlock_bench/unlock_pl350_h3_5s_seed_1001_00001_.mp4"
+    ],
+    "telemetry": {
+      "samples_total": 859,
+      "samples_active": 849,
+      "avg_pwr_w": 348.28,
+      "max_pwr_w": 368.89,
+      "avg_core_mhz": 1755.8,
+      "min_core_mhz": 1320.0,
+      "max_core_mhz": 2775.0,
+      "min_mem_mhz": 10251.0,
+      "avg_core_c": 55.3,
+      "max_core_c": 58.0,
+      "avg_hot_c": 69.0,
+      "max_hot_c": 75.0,
+      "avg_vram_c": 52.2,
+      "max_vram_c": 58.0,
+      "max_fan_pct": 0.0,
+      "max_vram_mib": 48247.0,
+      "sw_pwr_cap_pct": 99.53,
+      "sw_thm_pct": 0.0,
+      "hw_thm_pct": 0.0,
+      "thermal_alarms": 0
+    }
+  },
+  "overall_telemetry": {
+    "samples_total": 859,
+    "samples_active": 849,
+    "avg_pwr_w": 348.28,
+    "max_pwr_w": 368.89,
+    "avg_core_mhz": 1755.8,
+    "min_core_mhz": 1320.0,
+    "max_core_mhz": 2775.0,
+    "min_mem_mhz": 10251.0,
+    "avg_core_c": 55.3,
+    "max_core_c": 58.0,
+    "avg_hot_c": 69.0,
+    "max_hot_c": 75.0,
+    "avg_vram_c": 52.2,
+    "max_vram_c": 58.0,
+    "max_fan_pct": 0.0,
+    "max_vram_mib": 48247.0,
+    "sw_pwr_cap_pct": 99.53,
+    "sw_thm_pct": 0.0,
+    "hw_thm_pct": 0.0,
+    "thermal_alarms": 0
+  },
+  "thermal_alarms": [],
+  "finished_at": "2026-12-06 14:57:42"
+}

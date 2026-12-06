@@ -1,0 +1,75 @@
+{
+  "variant": "q8_unlock_test",
+  "model": "qwen4-35b-a3b-q8",
+  "base_url": "http://127.0.0.1:8001/v1",
+  "timestamp": "2026-12-06 14:32:08",
+  "idle_hw": {
+    "vram_used_mib": 43667.0,
+    "vram_total_mib": 49140.0,
+    "gpu_util_pct": 0.0,
+    "gpu_temp_c": 25.0,
+    "gpu_power_w": 15.29,
+    "ram_total_mib": 128753.0,
+    "ram_used_mib": 7274.0,
+    "ram_avail_mib": 121479.0
+  },
+  "tiers": [
+    {
+      "prompt_tokens": 573,
+      "completion_tokens": 256,
+      "ttft_sec": 0.962,
+      "gen_sec": 2.476,
+      "total_sec": 3.438,
+      "prefill_tok_per_sec": 595.6,
+      "decode_tok_per_sec": 103.39,
+      "hw": {
+        "samples": 2,
+        "vram_peak_mib": 43779.0,
+        "ram_peak_mib": 7858.0,
+        "gpu_power_avg_w": 122.4,
+        "gpu_power_peak_w": 229.6,
+        "gpu_temp_peak_c": 36.0,
+        "gpu_util_avg_pct": 42.5
+      },
+      "tier": "short_~512tok"
+    },
+    {
+      "prompt_tokens": 4750,
+      "completion_tokens": 256,
+      "ttft_sec": 0.917,
+      "gen_sec": 2.494,
+      "total_sec": 3.411,
+      "prefill_tok_per_sec": 5180.7,
+      "decode_tok_per_sec": 102.66,
+      "hw": {
+        "samples": 2,
+        "vram_peak_mib": 43805.0,
+        "ram_peak_mib": 8014.0,
+        "gpu_power_avg_w": 236.8,
+        "gpu_power_peak_w": 244.8,
+        "gpu_temp_peak_c": 38.0,
+        "gpu_util_avg_pct": 51.5
+      },
+      "tier": "medium_~4Ktok"
+    },
+    {
+      "prompt_tokens": 19182,
+      "completion_tokens": 256,
+      "ttft_sec": 2.465,
+      "gen_sec": 2.338,
+      "total_sec": 4.803,
+      "prefill_tok_per_sec": 7781.5,
+      "decode_tok_per_sec": 109.49,
+      "hw": {
+        "samples": 3,
+        "vram_peak_mib": 43805.0,
+        "ram_peak_mib": 8155.0,
+        "gpu_power_avg_w": 299.3,
+        "gpu_power_peak_w": 417.4,
+        "gpu_temp_peak_c": 50.0,
+        "gpu_util_avg_pct": 76.3
+      },
+      "tier": "long_~16Ktok"
+    }
+  ]
+}
