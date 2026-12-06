@@ -112,9 +112,12 @@ bash linux/rtx_sweetspot_kit.sh
 1. **为什么解锁后建议配合功耗墙（如 RTX 4090 选 `380W–400W`）**：
    - 解锁后在 BF16 重负载下，`SW Power Cap` 触发比例由 `32%–55%` 上升至 `95%–99%`，供电模组与 12VHPWR 接口进入持续满电流状态。
    - 实测显示，`400W → 450W` 区间额外增加 `41.7W` 功耗、稳态热点升高 `5.4°C`、显存升高 `3.1°C`，耗时仅缩短 `7.2s`（`2.7%`），边际效率显著衰减。
-2. **关于硬件寿命与算力集群实践**：
-   - 供电接口与 VRM 导通发热与电流平方（$I^2 R$）成正比。将功耗上限由 `450W` 降至 `380W–400W`（电流降约 `12%–16%`），可降低接口与供电模组热负荷约 `22%–29%`，并使核心回落至较低电压与温度区间。
-   - 使用官方 `nvidia-smi -pl` 严格遵循原厂 V/F 曲线，不会引入手动降压导致的欠压计算错误。长期对消费级 RTX 4090 施加 `75%–85%` 功耗上限以降低热循环应力与接口故障风险，亦是常见多卡工作站与算力节点（如 Vast.ai / RunPod 集群）的标准运维实践。
+2. **关于硬件可靠性与超算/集群研究依据**：
+   - 供电接口与 VRM 导通发热与电流平方（$I^2 R$）成正比。将功耗上限由 `450W` 降至 `380W–400W`（电流降约 `12%–16%`），可降低接口与供电模组热负荷约 `22%–29%`，并使核心回落至较低电压与温度区间；且 `nvidia-smi -pl` 严格沿用原厂 V/F 曲线，不引入手动降压的欠压不稳定风险。
+   - **大规模实证研究参考**：
+     - **MIT Lincoln Laboratory / MIT SuperCloud**（[*Sustainable Supercomputing for AI: GPU Power Capping at HPC Scale*](https://arxiv.org/abs/2402.18593)；[*Great Power, Great Responsibility: Recommendations for Reducing Energy for Training Language Models*](https://arxiv.org/abs/2205.09646)）：在超算集群规模下对 NVIDIA GPU 施加官方功耗上限（power capping），可在极小 AI 作业性能影响下显著降低能耗，并使 GPU 平均运行温度下降 **`2.7°C ~ 5.0°C`**，有助于延长硬件服役寿命。
+     - **美国橡树岭国家实验室 ORNL**（SC'20, *GPU Lifetimes on Titan Supercomputer: Survival Analysis and Reliability*）：基于 18,688 块 NVIDIA GPU、6 年累计超 **100,000 卡年** 的生存分析表明，GPU 长期硬件故障率与机柜散热条件及运行温升梯度呈显著正相关。
+     - **工作站与消费级实测**：[Puget Systems Labs](https://www.pugetsystems.com/labs/articles/debunking-the-power-hungry-myth-how-the-rtx-4090-balances-power-and-performance/)、ComputerBase 与 der8auer 的功率缩放测试均指出 RTX 4090 默认 `450W` 已处于高压低效尾部；多卡工作站与算力托管节点亦普遍对 4090 施加 `75%–85%` 功耗上限以降低长期热应力。
 3. **客观风险边界（不可忽视）**：
    - **物理接线优先于软件限流**：降低功耗墙能扩大安全余量，但**不能替代物理接线规范**——12VHPWR / 12V-2x6 插头虚接、弯折过死或劣质转接线仍可能因局部接触电阻导致过热。
    - **内核/驱动维护风险**：`fmla32` 解锁依赖 initramfs 早期内核模块与特定版本固件交互，Ubuntu 自动升级内核或驱动时可能导致不匹配。建议先用默认单次启动验真；若启用菜单 `[6]` 常驻解锁，请做好内核版本固定（`apt-mark hold`）或升级后重新更新启动项，并始终保留 5 秒 GRUB 原厂启动退路。
