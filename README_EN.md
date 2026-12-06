@@ -4,100 +4,123 @@
   <b><a href="README.md">简体中文</a></b> | <b>English</b>
 </p>
 
-> **Universal NVIDIA RTX (30 / 40 / 50 Series) Power-Limit Sweet-Spot Toolkit + Ubuntu RTX 30 / 40 Safe One-Shot Tensor Core Unlock (`fmla32`)**  
-> Open-sourced by **Zhuolun AI Lab (卓伦的AI折腾记)** under MIT License.  
-> **Community benchmark submissions via GitHub Issues / PRs are warmly welcomed!**
-
-> ### ⚠️ Strict 3-Tier Data Provenance Notice
-> - 🟢 **RTX 4090 (`380W / 390W / 400W`)**: **Measured first-hand on hardware** (Modded RTX 4090 48GB, `0.5s` BAR0 physical register telemetry for Hotspot & GDDR6X VRAM, 17-minute continuous thermal soak, and OLS thermal linearity audit at $R^2 = 0.9970$). Full raw JSON datasets are published under [`benchmarks/rtx4090_48g/`](benchmarks/rtx4090_48g/).
-> - ⚪ **18 Additional Mainstream Desktop RTX GPUs (`5090/5080/5070 Ti`, `4090D/4080/4070/4060`, `3090/3080/3070/3060`)**: **Collected public reference presets** compiled from authoritative hardware outlets (*der8auer*, *ComputerBase*, *TechPowerUp*, *Igor's LAB*) with explicit source labels inside the scripts (not tested on our own bench).
-> - 🔵 **Community Crowdsourced Benchmarks**: Run this toolkit on your own GPU and click **`Issues` → `New Issue` → `📊 Community Benchmark Submission`** (or open a PR to [`community_benchmarks/`](community_benchmarks/README.md)) to help replace collected references with real community measurements!
+**A practical toolkit for NVIDIA GeForce RTX GPUs: official power-limit sweet-spot tuning across RTX 30/40/50 (Linux & Windows), plus a safe one-shot `fmla32` Tensor Core unlock wrapper for RTX 30/40 on Ubuntu/Debian.**
 
 ---
 
-## 1. Key Features
+## What It Does & Where the ~2× Compute Gain Applies
 
-### A. Official Power-Limit Sweet-Spot Switcher (Linux & Windows · 19 RTX GPUs Built-In)
-- **Zero VBIOS flashing, zero manual undervolting instability, zero anti-cheat risk**: 100% backed by NVIDIA's official `nvidia-smi -pl` API following the factory-validated V/F curve.
-- **RTX 4090 Verified 3-Tier Sweet-Spot Menu (`380W / 390W / 400W`)** with exact measured deltas (speedup, energy savings, steady-state Hotspot P95, VRAM temp, and inter-tier diffs) + 1-click restore to `450W`.
-- **18 Other Popular Desktop RTX 30 / 40 / 50 Cards**: Auto-detected with sourced presets clamped dynamically to each card's official `[MinW ~ MaxW]` envelope. Unlisted GPUs never guess — they cleanly prompt for custom wattage input.
-- **Optional Persistence**: One-click `systemd` service (Linux) or `SYSTEM` Task Scheduler entry (Windows), removable anytime from the menu.
+### 1. Affected Precision Paths (`fmla32: 1 → 0`)
+Consumer Ampere (RTX 30) and Ada Lovelace (RTX 40) GeForce GPUs ship with **FP32-accumulate Tensor Core instruction rates (`fmla32`)** capped at half speed. Using upstream [`JustAResearcher/gpu-unlock-ada`](https://github.com/JustAResearcher/gpu-unlock-ada) (`v1.1.1`) prior to NVIDIA driver initialization restores full-rate execution (~2× raw instruction throughput) on:
 
-### B. Ubuntu / Debian Safe One-Shot Tensor Unlock (`fmla32: 1 ➔ 0`)
-- Powered by upstream [`JustAResearcher/gpu-unlock-ada`](https://github.com/JustAResearcher/gpu-unlock-ada) (`v1.1.1`) — **no proprietary NVIDIA `.bin` firmware is redistributed in this repository**. Assets are fetched at install time (with automatic official NVIDIA CDN `.run --extract-only` fallback to bypass community mirror 404s) and strictly **SHA-256 verified** byte-for-byte.
-- **Multi-GPU Auto-Detection & True PCI BDF Discovery**: Never hardcodes `0000:01:00.0`; dynamically probes every card's exact PCI address (`lspci -Dnn`) and device ID.
-- **Tiered Hardware Safety Gate**:
-  - **Stable Whitelist**: `RTX 4090` (`10de:2684`, 24GB & modded 48GB) + all 37 desktop `RTX 30` (Ampere) PCI IDs.
-  - **Upstream Experimental (Explicit `YES` Opt-In)**: `RTX 4090 D`, `4080 / 4080S`, `4070 Ti / Ti S`, `4070 / 4070S`, `4060 Ti (8G/16G)`, `4060`, `4090 Laptop`.
-  - **RTX 50 Series (Blackwell)**: Automatically blocked from unlock; cleanly directed to the official power-limit menu to protect 12V-2x6 connectors.
-- **Strictly ONE-SHOT GRUB Boot First + Optional Persistent Toggle (`[6]`)**: Default GRUB entry `0` stays 100% untouched Stock Ubuntu. Only after active unlock verification (`gpu_unlock: unlocked` + **0 Xid errors**) does menu `[6]` permit switching the default boot entry to unlocked (while permanently keeping the 5-second Stock rescue menu!).
+| Precision / Math Path | Low-Level Impact | Typical Benefiting Workloads |
+| :--- | :--- | :--- |
+| **`BF16` × `BF16` → `FP32` accumulate** | ~2× instruction rate (RTX 4090: `~165 → ~331 TFLOPS`) | BF16 video/image diffusion (ComfyUI, MiniMax H3, Wan, Flux), PyTorch BF16 fine-tuning / LoRA |
+| **`FP16` × `FP16` → `FP32` accumulate** | ~2× instruction rate (RTX 4090: `~165 → ~331 TFLOPS`) | Mixed-precision training, FP16 diffusion with FP32 accumulation |
+| **`TF32` × `TF32` → `FP32` accumulate** | ~2× instruction rate (measured `8192³` GEMM `+59.8%`) | Default PyTorch TF32 matrix math, scientific compute |
+| **`FP8` × `FP8` → `FP32` accumulate** | Rate-gated at instruction level (kernel & power-cap dependent) | FP8 mixed-precision workloads using FP32 accumulation |
+
+### 2. Workloads Where Unlock Is **Not** Recommended
+- **Gaming (Not recommended)**: Game rendering relies on FP32 shaders, rasterization, and RT Cores rather than `fmla32`, so unlocking provides no FPS gain. Gamers should only use the official power-limit tuning tool if lower temperatures/power are desired.
+- **Quantized LLM Inference (Not recommended)**: `llama.cpp` / Ollama running GGUF `Q4 / Q8` models are memory-bandwidth bound during decode and use `INT8 / dp4a / MMQ` integer paths during prefill (measured delta: `0% ~ +5%`).
+- **Scalar FP32 / INT8 / INT4 / FP16-accumulate**: Already run at full factory rate.
+- **RTX 50 Series (Blackwell)**: Not supported by this unlock method; only official power-limit tuning applies.
 
 ---
 
-## 2. First-Hand Hardware Benchmark Results (RTX 4090 48GB)
+## Features
 
-> **Test Rig**: Ubuntu 24.04 · Kernel `7.0.0-44-generic` · Modded RTX 4090 48GB (`10de:2684`, `450W` default TGP) · NVIDIA Driver `595.112.07` · `0.5s` BAR0 physical register telemetry (`0x2046C` Hotspot, `0xE2A8` GDDR6X VRAM).
+1. **Official Power-Limit Tuning (Linux & Windows)**
+   - Uses NVIDIA's official `nvidia-smi -pl` interface along the factory V/F curve (no VBIOS flashing, no bootloader edits).
+   - Supports temporary runtime limits or optional boot persistence (Linux `systemd` / Windows Task Scheduler) with 1-click removal.
+   - Transparent preset provenance:
+     - **Hardware-benchmarked**: RTX 4090 (`380W / 390W / 400W`, full raw JSON datasets in [`benchmarks/rtx4090_48g/`](benchmarks/rtx4090_48g/)).
+     - **Public review references**: 18 additional desktop RTX GPUs (`5090/5080/5070 Ti`, `4090 D/4080/4070/4060`, `3090/3080/3070/3060`) compiled from published ComputerBase, TechPowerUp, der8auer, and Igor's LAB scaling reviews.
+     - **Unlisted GPUs**: Displays hardware `[MinW ~ MaxW]` bounds for manual custom entry without guessed presets.
+2. **Ubuntu / Debian Safe `fmla32` Unlock Wrapper**
+   - Multi-GPU enumeration and dynamic PCI BDF discovery (`lspci -Dnn`); never hardcodes `0000:01:00.0`.
+   - **Tiered admission**: RTX 4090 (`10de:2684`) + 37 desktop RTX 30 (Ampere) PCI IDs in stable list; experimental Ada IDs require explicit `YES` confirmation and append the corresponding opt-in module parameter; RTX 50 GPUs are blocked from unlock.
+   - **Clean firmware provenance**: No NVIDIA proprietary binaries are distributed in this repo. Official NVIDIA CDN `.run --extract-only` fallback is included with strict byte-for-byte SHA-256 verification against upstream pins.
+   - **One-shot GRUB safety & optional persistent mode**: Initial setup always uses one-shot `grub-reboot` while keeping default stock GRUB entry `0` untouched. After verified active unlock with zero `Xid` errors, menu `[6]` allows toggling persistent default unlock while retaining a 5-second stock rescue boot entry. Menu `[5]` performs full rollback and uninstall.
 
-### 2.1 Stock vs. Unlocked (`450W`) — BF16 Video Generation vs. Quantized LLM Control
+---
+
+## RTX 4090 48GB Hardware Benchmarks
+
+> **Rig**: Ubuntu 24.04 · Kernel `7.0.0-44-generic` · Modded RTX 4090 48GB (`10de:2684`, `450W` default TGP) · NVIDIA Driver `595.112.07` · `0.5s` BAR0 register sampling (Hotspot `0x2046C`, GDDR6X VRAM `0xE2A8`).
+
+### 1. Stock vs. Unlocked (`450W`)
 
 ![Stock vs Unlocked Comparison](assets/stock_vs_unlock_comparison.png)
 
-| Workload | Stock (`450W`) | Unlocked (`450W`) | Measured Delta |
+| Workload | Stock (`450W`) | Unlocked (`450W`) | Delta |
 | :--- | :---: | :---: | :---: |
-| **PyTorch BF16 (`12288³`, FP32 Acc)** | `171.5 TFLOPS` | **`250.0 TFLOPS`** | **`+45.8%`** |
-| **PyTorch TF32 (`8192³`, FP32 Acc)** | `88.8 TFLOPS` | **`141.9 TFLOPS`** | **`+59.8%`** |
-| **ComfyUI MiniMax H3 5s (BF16, `1344×768`)** | `8m 05s` (`485.0s`) | **`6m 11s`** (`370.8s`) | **`+30.8%`** (`-1m 54s`) |
-| **ComfyUI MiniMax H3 10s Soak (BF16, `1344×768`)** | `23m 16s` (`1,395.9s`) | **`17m 00s`** (`1,020.5s`) | **`+36.8%`** (**`-6m 15s`**) |
-| **ComfyUI T8 Dual-Ref + 3D Upscaler (BF16, `1376×768`)** | `5m 29s` (`328.7s`) | **`4m 13s`** (`252.6s`) | **`+30.1%`** (`-1m 16s`) |
-| **Qwen4-35B-A3B `UD-Q8_K_XL` (`llama.cpp`, 64K + MTP)** | `107.5 tok/s` / 4-conc `14.86s` | `109.5 tok/s` / 4-conc `14.54s` | **`0% ~ +5%`** (negligible) |
+| **PyTorch BF16 (`12288³`, FP32 Acc)** | `171.5 TFLOPS` | **`250.0 TFLOPS`** | `+45.8%` |
+| **PyTorch TF32 (`8192³`, FP32 Acc)** | `88.8 TFLOPS` | **`141.9 TFLOPS`** | `+59.8%` |
+| **ComfyUI MiniMax H3 5s (BF16, `1344×768`)** | `8m 05s` (`485.0s`) | **`6m 11s`** (`370.8s`) | `+30.8%` (`-1m 54s`) |
+| **ComfyUI MiniMax H3 10s (BF16, `1344×768`)** | `23m 16s` (`1,395.9s`) | **`17m 00s`** (`1,020.5s`) | `+36.8%` (`-6m 15s`) |
+| **ComfyUI T8 Dual-Ref + 3D Upscaler (BF16, `1376×768`)** | `5m 29s` (`328.7s`) | **`4m 13s`** (`252.6s`) | `+30.1%` (`-1m 16s`) |
+| **Qwen4-35B-A3B `UD-Q8_K_XL` (`llama.cpp`, 64K + MTP)** | `107.5 tok/s` / 4-conc `14.86s` | `109.5 tok/s` / 4-conc `14.54s` | `0% ~ +5%` |
 
-> **Why no gain on quantized LLMs?** Decode is memory-bandwidth bound (`1,008 GB/s` GDDR6X), and GGUF Q8/Q4 prefill uses INT8/MMQ integer paths unaffected by the `fmla32` half-rate lock. If you only run quantized LLMs or play games, you do **not** need kernel unlock — just use the official power-limit sweet-spot tool!
+Under sustained BF16 video workloads, `SW Power Cap` engagement rises from `32%–55%` (Stock) to `95%–99%` (Unlocked), reducing average core clocks by `263–302 MHz` and capping end-to-end speedup at `+30% ~ +37%`.
 
-### 2.2 5-Point Power-Limit Sweep & $R^2 = 0.997$ Steady-State Thermal Audit (Beating Stock 450W at Lower Power!)
+### 2. Five-Tier Power-Limit Sweep & Steady-State Thermal Audit (T8 Workflow, `1376×768 · 158f`)
 
 ![5-Point Power Sweep Scientific Analysis](assets/power_sweep_scientific_analysis.png)
 
-| Tier (T8 Workflow, `1376×768 · 158f`) | Exec Time | Speedup vs Stock | Steady Power (`t≥120s`) | Exact Energy (`Wh`) | Perf/Watt | Steady Hotspot Mean / **P95** | Steady VRAM |
+| Tier | Exec Time | Speedup vs Stock | Steady Power (`t≥120s`) | Exact Energy (`Wh`) | Perf/Watt | Steady Hotspot Mean / P95 | Steady VRAM |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Stock `450W`** | `5m 29s` (`329.4s`) | `1.00×` | `432.9 W` | `38.72 Wh` | `1.00×` | `79.5 / 84.0°C` | `53.9°C` |
 | **Unlocked `350W`** | `4m 53s` (`292.7s`) | `+12.6%` | `345.7 W` | `27.59 Wh` (`-28.7%`) | `+40.3%` | `70.2 / 75.0°C` | `53.8°C` |
-| **Unlocked `380W` 🥇 (Efficiency King)** | `4m 30s` (`270.2s`) | `+21.9%` | `373.9 W` | **`27.37 Wh`** (`-29.3%`) | **`+41.5%` 🏆** | **`72.7 / 79.0°C`** | `53.5°C` |
-| **Unlocked `390W` ⚡ (Zero-Penalty Sweet Spot)** | `4m 25s` (`264.7s`) | `+24.5%` | `383.6 W` | `27.45 Wh` (`-29.1%`) | `+41.1%` | `74.0 / 80.0°C` | `53.7°C` |
-| **Unlocked `400W` 👑 (Single-GPU All-Rounder)** | **`4m 20s`** (`260.2s`) | **`+26.6%`** | **`393.2 W`** | **`27.85 Wh`** (`-28.1%`) | **`+39.0%`** | **`75.5 / 81.0°C`** | **`54.7°C`** |
-| **Unlocked `450W` (Full Cap)** | `4m 13s` (`253.1s`) | `+30.2%` | `434.9 W` | `29.72 Wh` (`-23.2%`) | `+30.3%` | `80.9 / 86.0°C` | `57.8°C` |
+| **Unlocked `380W`** | `4m 30s` (`270.2s`) | `+21.9%` | `373.9 W` | **`27.37 Wh`** (`-29.3%`) | **`+41.5%`** | `72.7 / 79.0°C` | `53.5°C` |
+| **Unlocked `390W`** | `4m 25s` (`264.7s`) | `+24.5%` | `383.6 W` | `27.45 Wh` (`-29.1%`) | `+41.1%` | `74.0 / 80.0°C` | `53.7°C` |
+| **Unlocked `400W`** | `4m 20s` (`260.2s`) | **`+26.6%`** | `393.2 W` | `27.85 Wh` (`-28.1%`) | `+39.0%` | `75.5 / 81.0°C` | `54.7°C` |
+| **Unlocked `450W`** | `4m 13s` (`253.1s`) | `+30.2%` | `434.9 W` | `29.72 Wh` (`-23.2%`) | `+30.3%` | `80.9 / 86.0°C` | `57.8°C` |
 
-- **Key Physics Finding**: From `400W → 450W`, burning an extra **`+41.7 W`** raises steady-state hotspot by `+5.4°C` and VRAM by `+3.1°C` while saving only **`7.2 seconds`** (a **4.5× cliff drop** in marginal efficiency: `0.79 → 0.58 → 0.46 → 0.17 s/W`). Meanwhile, locking **Unlocked + `380W–400W`** runs cooler, draws 12–16% less current (~22–29% lower $I^2R$ connector/VRM heating), finishes 20%+ faster, and causes **zero slowdown** on local LLMs (which draw 230–300W).
+- Steady-state Hotspot P95 scales linearly with steady power ($R^2 = 0.997$, `+1.22°C / 10W`).
+- Moving from `400W → 450W` adds `+41.7W` and `+5.4°C` steady-state hotspot for only `7.2s` saved (marginal efficiency drops from `0.46 s/W` to `0.17 s/W`).
+- Recommended tiers: **`380W`** (lowest energy per job / 24/7 operation), **`390W`** (balanced middle point), **`400W`** (highest efficiency-to-speed ratio, zero impact on local quantized LLMs which draw `230–300W`).
 
 ---
 
-## 3. Quick Start
+## Quick Start
 
-### Linux (Ubuntu / Debian)
+### Ubuntu / Debian
 ```bash
 git clone https://github.com/wzlcwb-ship-it/rtx-sweetspot-kit.git
 cd rtx-sweetspot-kit
 chmod +x linux/rtx_sweetspot_kit.sh
 bash linux/rtx_sweetspot_kit.sh
 ```
-*(Read-only CLI helpers: `bash linux/rtx_sweetspot_kit.sh --check` and `--verify`)*
+Read-only CLI flags: `bash linux/rtx_sweetspot_kit.sh --check` (preflight) | `bash linux/rtx_sweetspot_kit.sh --verify` (unlock verification).
 
-### Windows (10 / 11 — Official Power-Limit Sweet-Spot Only)
-1. Download or clone this repository and right-click **`windows\rtx_power_sweetspot_win.bat` → Run as Administrator**.
-2. Pick a verified wattage preset or custom value, with optional startup Task Scheduler persistence & live telemetry monitor.
-3. *Why no Windows UEFI unlock yet?* Windows pre-boot UEFI unlocks require disabling Secure Boot and modifying EFI bootloaders, which frequently triggers **BitLocker recovery lockouts** and **anti-cheat bans (Vanguard / EAC / BattlEye)**. We intentionally omit unverified EFI modifiers to keep users 100% safe.
-
----
-
-## 4. Five Golden Safety Rules
-1. **Always cold power-off (`sudo poweroff` + 15–30s wait)** for first unlock and full rollback — never rely on warm `reboot` for initial state transitions.
-2. **Never `rmmod gpu_unlock`** while running, and do not overwrite NVIDIA drivers mid-session.
-3. **Kernel updates**: If using persistent unlock (`[6]`), re-run `[3]` after major kernel upgrades (or pin kernel/driver with `apt-mark hold`).
-4. **12VHPWR / 12V-2x6 hygiene**: Lowering power limits significantly cuts $I^2R$ connector heating, but never replaces fully seated, strain-free power cables.
-5. **1-Click Rollback**: Select menu `[5]` on Linux + `sudo poweroff` (15s cold wait) for 100% factory stock restoration.
+### Windows 10 / 11 (Power-Limit Tuning Only)
+1. Download or clone the repo, then right-click **`windows\rtx_power_sweetspot_win.bat` → Run as Administrator**.
+2. Choose a preset or custom wattage, with optional Task Scheduler boot persistence and live monitor.
+3. Windows pre-boot UEFI unlock is intentionally omitted because disabling Secure Boot and modifying EFI boot entries can trigger BitLocker recovery locks and kernel anti-cheat conflicts.
 
 ---
 
-## 5. License & Upstream Credits
-- Scripts, benchmarks, and documentation in this repository are licensed under **MIT License**.
-- Linux Tensor Core unlock relies on and gratefully credits [`JustAResearcher/gpu-unlock-ada`](https://github.com/JustAResearcher/gpu-unlock-ada) (GPL-2.0 / MIT) and [`Zagitta/gpu-unlock`](https://github.com/Zagitta/gpu-unlock).
-- Raw verifiable RTX 4090 48GB benchmark JSONs: [`benchmarks/rtx4090_48g/`](benchmarks/rtx4090_48g/).
+## Operational Notes
+
+1. Use full cold power-off (`sudo poweroff` + 15–30s wait) for initial unlock and rollback rather than warm `reboot`.
+2. Do not run `rmmod gpu_unlock` or reinstall NVIDIA drivers while unlocked.
+3. When persistent unlock (`[6]`) is enabled, re-run `[3]` after Ubuntu kernel updates (or pin the kernel via `apt-mark hold`).
+4. Lowering power limits reduces connector thermal load ($I^2R$), but does not replace fully seated 12VHPWR / 12V-2x6 power cables.
+5. Use Linux menu `[5]` anytime for complete cleanup and GRUB restoration.
+
+---
+
+## Community Benchmarks
+
+Only the RTX 4090 48GB results are first-hand bench measurements; presets for the other 18 desktop GPUs are compiled from public reviews. Contributions from other GPU owners are welcome:
+- **Issue Form**: Open **`Issues` → `New Issue` → `Submit GPU Benchmark Data`**.
+- **Pull Request**: See [`community_benchmarks/README.md`](community_benchmarks/README.md).
+
+---
+
+## License & Credits
+
+- Licensed under the **MIT License**.
+- Linux `fmla32` unlock wraps upstream [`JustAResearcher/gpu-unlock-ada`](https://github.com/JustAResearcher/gpu-unlock-ada) (GPL-2.0 / MIT) and [`Zagitta/gpu-unlock`](https://github.com/Zagitta/gpu-unlock).
+- Raw datasets: [`benchmarks/rtx4090_48g/`](benchmarks/rtx4090_48g/).

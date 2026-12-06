@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 卓伦的AI折腾记 (Zhuolun AI Lab)
+Copyright (c) 2026 rtx-sweetspot-kit contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -23,6 +23,6 @@ SOFTWARE.
 ---
 Third-Party Notice:
 This repository does NOT redistribute any NVIDIA proprietary firmware binaries.
-The Linux one-shot unlock helper dynamically references upstream open-source
-project JustAResearcher/gpu-unlock-ada (GPL-2.0 / MIT) and verifies official
-firmware assets via SHA-256 on the user's machine.
+The Linux unlock wrapper references upstream open-source project
+JustAResearcher/gpu-unlock-ada (GPL-2.0 / MIT) and verifies official firmware
+assets via SHA-256 on the user's machine.

@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# rtx-sweetspot-kit (Ubuntu / Debian 全系 N 卡一键工具)
-# Author : 卓伦的AI折腾记 (MIT License)
-# Principles:
-#   - 零瞎猜：RTX 4090 采用实机 0.5s BAR0 五档精测数据 (380/390/400W 精确差值)
-#            RTX 5090/5080/4080/4070Ti/3090 采用公开权威媒体实测参考 (标注出处)
-#            未收录型号不编造数据，直接提供安全自定义瓦数调节
-#   - 零翻车：全系支持多卡自动识别；算力解锁支持 RTX 30(稳定) + RTX 4090(稳定)
-#            + 其他 RTX 40(实验二次确认)；严格 GRUB 单次启动 (默认项0永不动)
-#            不刷 VBIOS、不打包闭源固件、官方 CDN 提取 + SHA-256 逐字节校验
+# rtx-sweetspot-kit (Ubuntu / Debian)
+# License: MIT
+# Scope:
+#   - Official NVIDIA power-limit tuning (nvidia-smi -pl) for RTX 30/40/50
+#     * RTX 4090: first-hand 0.5s BAR0 benchmark presets (380/390/400W)
+#     * 18 other desktop RTX models: public review references (sourced)
+#     * Unlisted models: custom wattage input within hardware [MinW..MaxW]
+#   - Safe one-shot fmla32 Tensor Core unlock wrapper (RTX 30/40)
+#     * Wraps upstream JustAResearcher/gpu-unlock-ada v1.1.1 (no VBIOS flash)
+#     * Official NVIDIA CDN extraction + SHA-256 verification
+#     * Default GRUB entry (0) untouched; optional persistent switch in [6]
 # ==============================================================================
 set -euo pipefail
 
@@ -189,41 +191,40 @@ action_power_sweetspot() {
 
   local PRESETS=()
   if [[ "${devid}" == "2684" && "${def}" -ge 440 ]]; then
-    # 卓伦 002 实机 0.5s BAR0 五档精测（精确差值！）
     local w1=$(clamp_w 380 "$mn" "$mx") w2=$(clamp_w 390 "$mn" "$mx") w3=$(clamp_w 400 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${w3}" "${def}")
-    echo -e "  ${BLD}${GRN}【卓伦实机 0.5s BAR0 精测三档甜点 · RTX 4090 解锁态对比原厂 450W】${NC}"
-    echo -e "  ${GRN}[1] ${w1}W${NC}  🥇 极限省电 & 低温护卡王（通宵挂机/多卡首选）"
-    echo -e "           实测: 提速 ${BLD}+21.9%${NC} | 单条省电 ${BLD}29.3%${NC} (能效+41.5%最高) | 稳态热点 72.7°C / P95 ${BLD}79°C${NC} | 显存 53.5°C"
-    echo -e "           档差: 比 390W 慢 5.5 秒，热点再凉 1.3°C，耗电再省 0.08 Wh"
-    echo -e "  ${YEL}[2] ${w2}W${NC}  ⚡ 零代价平衡甜点（几乎不涨温不涨电费白赚提速）"
-    echo -e "           实测: 提速 ${BLD}+24.5%${NC} | 单条省电 ${BLD}29.1%${NC} (能效+41.1%) | 稳态热点 74.0°C / P95 ${BLD}80°C${NC} | 显存 53.7°C"
-    echo -e "           档差: 比 380W 快 5.5 秒 (显存仅+0.2°C)；比 400W 慢 4.5 秒 (稳态凉 1.5°C)"
-    echo -e "  ${CYN}[3] ${w3}W${NC}  👑 单卡主力综合平衡王（吃满 88% 解锁加速 + 大模型零掉速）"
-    echo -e "           实测: 提速 ${BLD}+26.6%${NC} (距450W仅差7秒) | 单条省电 ${BLD}28.1%${NC} | 稳态热点 75.5°C / P95 ${BLD}81°C${NC} (比原厂凉4°C) | 显存 54.7°C"
-    echo -e "           档差: 比 390W 再快 4.5 秒；再往上到 450W 多烧 42W 仅省 7 秒 (效率暴跌 4.5 倍)"
+    echo -e "  ${BLD}${GRN}[本机实测数据 · RTX 4090 解锁态对比原厂 450W (T8 BF16 工作流)]${NC}"
+    echo -e "  ${GRN}[1] ${w1}W${NC}  低能耗与低温优先（适合 24/7 连续运行 / 多卡）"
+    echo -e "           实测: 提速 ${BLD}+21.9%${NC} | 单任务耗电 -29.3% (能效 +41.5%) | 稳态热点 72.7°C / P95 ${BLD}79°C${NC} | 显存 53.5°C"
+    echo -e "           对比: 较 390W 慢 5.5s，稳态热点低 1.3°C，耗电少 0.08 Wh"
+    echo -e "  ${YEL}[2] ${w2}W${NC}  均衡档（速度与温度折中）"
+    echo -e "           实测: 提速 ${BLD}+24.5%${NC} | 单任务耗电 -29.1% (能效 +41.1%) | 稳态热点 74.0°C / P95 ${BLD}80°C${NC} | 显存 53.7°C"
+    echo -e "           对比: 较 380W 快 5.5s (显存 +0.2°C)；较 400W 慢 4.5s (稳态热点低 1.5°C)"
+    echo -e "  ${CYN}[3] ${w3}W${NC}  高吞吐均衡档（单卡日常主力推荐，对量化 LLM 无性能影响）"
+    echo -e "           实测: 提速 ${BLD}+26.6%${NC} (距 450W 仅差 7.2s) | 单任务耗电 -28.1% | 稳态热点 75.5°C / P95 ${BLD}81°C${NC} | 显存 54.7°C"
+    echo -e "           对比: 较 390W 快 4.5s；400W→450W 增耗 41.7W 仅省 7.2s (边际效率降至 0.17 s/W)"
     echo -e "  [4] ${def}W  恢复出厂默认功耗上限"
-    echo -e "  ${DIM}(注: 若未解锁原厂 4090，公开实测 350W 可保留 98%+ AI 性能，可选 [9] 自定义输入 350)${NC}"
+    echo -e "  ${DIM}(注: 未解锁原厂 4090 公开测试常用 350W 档，可通过 [9] 手动输入 350)${NC}"
   elif [[ "${devid}" == "2685" || "${name}" =~ 4090\ D ]]; then
     local w1=$(clamp_w 350 "$mn" "$mx") w2=$(clamp_w 370 "$mn" "$mx") w3=$(clamp_w 385 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${w3}" "${def}")
-    echo -e "  ${BLD}${CYN}【AD102 同源实测换算参考 · RTX 4090 D (默认 425W)】${NC}"
+    echo -e "  ${BLD}${CYN}[AD102 架构换算参考 · RTX 4090 D (默认 425W)]${NC}"
     echo -e "  ${GRN}[1] ${w1}W (~82%)${NC} — 低温静音护卡档（通宵/多卡）"
-    echo -e "  ${YEL}[2] ${w2}W (~87%)${NC} — 👑 综合甜点平衡档"
+    echo -e "  ${YEL}[2] ${w2}W (~87%)${NC} — 综合甜点平衡档"
     echo -e "  ${CYN}[3] ${w3}W (~91%)${NC} — 高负载均衡档"
     echo -e "  [4] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 5090 ]]; then
     local w1=$(clamp_w 400 "$mn" "$mx") w2=$(clamp_w 460 "$mn" "$mx") w3=$(clamp_w 515 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${w3}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 5090 / 5090 D (出处: der8auer / TechPowerUp)】${NC}"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 5090 / 5090 D (出处: der8auer / TechPowerUp)]${NC}"
     echo -e "  ${GRN}[1] ${w1}W (~70%)${NC} — 功耗降 22–27%，性能约降 7–12%，极致降温保护 12V-2x6 接口"
-    echo -e "  ${CYN}[2] ${w2}W (~80%)${NC} — 👑 公开公认主力甜点：功耗降 ~17%，性能仅降约 5%"
+    echo -e "  ${CYN}[2] ${w2}W (~80%)${NC} — 公开公认主力甜点：功耗降 ~17%，性能仅降约 5%"
     echo -e "  ${YEL}[3] ${w3}W (~90%)${NC} — 轻度减负：功耗降 ~7%，性能仅降约 2%"
     echo -e "  [4] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 5080 ]]; then
     local w1=$(clamp_w 300 "$mn" "$mx") w2=$(clamp_w 325 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 5080 (出处: TechPowerUp)】${NC}"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 5080 (出处: TechPowerUp)]${NC}"
     echo -e "  ${DIM}说明: 5080 出厂 360W 已贴近甜点，不建议激进压低，仅提供轻度减负档：${NC}"
     echo -e "  ${GRN}[1] ${w1}W (~83%)${NC} — 低温静音轻度减负"
     echo -e "  ${CYN}[2] ${w2}W (~90%)${NC} — 高性能微调减负"
@@ -231,54 +232,54 @@ action_power_sweetspot() {
   elif [[ "${name}" =~ 5070\ Ti ]]; then
     local w1=$(clamp_w 240 "$mn" "$mx") w2=$(clamp_w 265 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 5070 Ti (出处: TechPowerUp)】${NC}"
-    echo -e "  ${GRN}[1] ${w1}W (~80%)${NC} — 👑 低温高能效甜点"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 5070 Ti (出处: TechPowerUp)]${NC}"
+    echo -e "  ${GRN}[1] ${w1}W (~80%)${NC} — 低温高能效甜点"
     echo -e "  ${CYN}[2] ${w2}W (~88%)${NC} — 均衡高性能轻度减负"
     echo -e "  [3] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 4080 ]]; then
     local w1=$(clamp_w 225 "$mn" "$mx") w2=$(clamp_w 255 "$mn" "$mx") w3=$(clamp_w 285 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${w3}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 4080 / 4080S (出处: ComputerBase / TechPowerUp)】${NC}"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 4080 / 4080S (出处: ComputerBase / TechPowerUp)]${NC}"
     echo -e "  ${GRN}[1] ${w1}W (~70%)${NC} — 极致静音低温，约保留 95% 性能"
-    echo -e "  ${CYN}[2] ${w2}W (~80%)${NC} — 👑 公开公认甜点：降 65W，保留 95–97% 性能"
+    echo -e "  ${CYN}[2] ${w2}W (~80%)${NC} — 公开公认甜点：降 65W，保留 95–97% 性能"
     echo -e "  ${YEL}[3] ${w3}W (~89%)${NC} — 高负载/实验解锁后均衡档，几乎零损失"
     echo -e "  [4] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 4070\ Ti ]]; then
     local w1=$(clamp_w 200 "$mn" "$mx") w2=$(clamp_w 215 "$mn" "$mx") w3=$(clamp_w 245 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${w3}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 4070 Ti / Ti S (出处: ComputerBase / Igor's LAB)】${NC}"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 4070 Ti / Ti S (出处: ComputerBase / Igor's LAB)]${NC}"
     echo -e "  ${GRN}[1] ${w1}W (~70%)${NC} — 极致静音低温"
-    echo -e "  ${CYN}[2] ${w2}W (~75%)${NC} — 👑 公开公认甜点：保留 95–98% 性能，避开高压陡坡"
+    echo -e "  ${CYN}[2] ${w2}W (~75%)${NC} — 公开公认甜点：保留 95–98% 性能，避开高压陡坡"
     echo -e "  ${YEL}[3] ${w3}W (~86%)${NC} — 高负载/实验解锁后均衡档"
     echo -e "  [4] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 4070\ SUPER ]]; then
     local w1=$(clamp_w 160 "$mn" "$mx") w2=$(clamp_w 175 "$mn" "$mx") w3=$(clamp_w 195 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${w3}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 4070 SUPER (出处: ComputerBase / TechPowerUp)】${NC}"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 4070 SUPER (出处: ComputerBase / TechPowerUp)]${NC}"
     echo -e "  ${GRN}[1] ${w1}W (~73%)${NC} — 极致低温省电"
-    echo -e "  ${CYN}[2] ${w2}W (~80%)${NC} — 👑 公开公认甜点：降 45W，几乎无感掉速"
+    echo -e "  ${CYN}[2] ${w2}W (~80%)${NC} — 公开公认甜点：降 45W，几乎无感掉速"
     echo -e "  ${YEL}[3] ${w3}W (~89%)${NC} — 高负载/实验解锁均衡档"
     echo -e "  [4] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 4070 ]]; then
     local w1=$(clamp_w 150 "$mn" "$mx") w2=$(clamp_w 160 "$mn" "$mx") w3=$(clamp_w 180 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${w3}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 4070 (出处: ComputerBase / TechPowerUp)】${NC}"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 4070 (出处: ComputerBase / TechPowerUp)]${NC}"
     echo -e "  ${GRN}[1] ${w1}W (75%)${NC}  — 极致低温静音"
-    echo -e "  ${CYN}[2] ${w2}W (80%)${NC}  — 👑 公开公认甜点：降 40W，几乎零性能损失"
+    echo -e "  ${CYN}[2] ${w2}W (80%)${NC}  — 公开公认甜点：降 40W，几乎零性能损失"
     echo -e "  ${YEL}[3] ${w3}W (90%)${NC}  — 均衡高速档"
     echo -e "  [4] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 4060\ Ti ]]; then
     local w1=$(clamp_w 115 "$mn" "$mx") w2=$(clamp_w 128 "$mn" "$mx") w3=$(clamp_w 145 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${w3}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 4060 Ti 8G/16G (出处: ComputerBase / TechPowerUp)】${NC}"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 4060 Ti 8G/16G (出处: ComputerBase / TechPowerUp)]${NC}"
     echo -e "  ${GRN}[1] ${w1}W (~70%)${NC} — 极致低温静音"
-    echo -e "  ${CYN}[2] ${w2}W (~80%)${NC} — 👑 公开公认甜点：能效最高，几乎满血性能"
+    echo -e "  ${CYN}[2] ${w2}W (~80%)${NC} — 公开公认甜点：能效最高，几乎满血性能"
     echo -e "  ${YEL}[3] ${w3}W (~90%)${NC} — 高负载均衡档"
     echo -e "  [4] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 4060 ]]; then
     local w1=$(clamp_w 95 "$mn" "$mx") w2=$(clamp_w 105 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 4060 (出处: ComputerBase / Igor's LAB)】${NC}"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 4060 (出处: ComputerBase / Igor's LAB)]${NC}"
     echo -e "  ${DIM}说明: 4060 出厂 115W 已非常省电，仅建议轻度压功耗：${NC}"
     echo -e "  ${GRN}[1] ${w1}W (~83%)${NC} — 轻度静音省电甜点"
     echo -e "  ${CYN}[2] ${w2}W (~91%)${NC} — 微调均衡档"
@@ -286,68 +287,68 @@ action_power_sweetspot() {
   elif [[ "${name}" =~ 3090\ Ti ]]; then
     local w1=$(clamp_w 315 "$mn" "$mx") w2=$(clamp_w 350 "$mn" "$mx") w3=$(clamp_w 385 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${w3}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 3090 Ti (出处: TechPowerUp / Igor's LAB)】${NC}"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 3090 Ti (出处: TechPowerUp / Igor's LAB)]${NC}"
     echo -e "  ${GRN}[1] ${w1}W (~70%)${NC} — 大幅压制核心与显存发热"
-    echo -e "  ${CYN}[2] ${w2}W (~78%)${NC} — 👑 公开公认甜点：降 100W，防热降频且接近满血性能"
+    echo -e "  ${CYN}[2] ${w2}W (~78%)${NC} — 公开公认甜点：降 100W，防热降频且接近满血性能"
     echo -e "  ${YEL}[3] ${w3}W (~86%)${NC} — 解锁态高负载均衡档"
     echo -e "  [4] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 3090 ]]; then
     local w1=$(clamp_w 280 "$mn" "$mx") w2=$(clamp_w 300 "$mn" "$mx") w3=$(clamp_w 315 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${w3}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 3090 (出处: TechPowerUp / Igor's LAB)】${NC}"
-    echo -e "  ${GRN}[1] ${w1}W (80%)${NC}  — 👑 公开公认原厂甜点：保留 93–96% 性能，显著压制背面 GDDR6X 高温"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 3090 (出处: TechPowerUp / Igor's LAB)]${NC}"
+    echo -e "  ${GRN}[1] ${w1}W (80%)${NC}  — 公开公认原厂甜点：保留 93–96% 性能，显著压制背面 GDDR6X 高温"
     echo -e "  ${CYN}[2] ${w2}W (86%)${NC}  — 解锁态均衡护卡档"
     echo -e "  ${YEL}[3] ${w3}W (90%)${NC}  — 解锁态偏速度档"
     echo -e "  [4] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 3080\ Ti ]]; then
     local w1=$(clamp_w 275 "$mn" "$mx") w2=$(clamp_w 295 "$mn" "$mx") w3=$(clamp_w 315 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${w3}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 3080 Ti (出处: ComputerBase / TechPowerUp)】${NC}"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 3080 Ti (出处: ComputerBase / TechPowerUp)]${NC}"
     echo -e "  ${GRN}[1] ${w1}W (~79%)${NC} — 低温护显存档"
-    echo -e "  ${CYN}[2] ${w2}W (~84%)${NC} — 👑 公开公认甜点：大幅降温静音，保留 ~95% 性能"
+    echo -e "  ${CYN}[2] ${w2}W (~84%)${NC} — 公开公认甜点：大幅降温静音，保留 ~95% 性能"
     echo -e "  ${YEL}[3] ${w3}W (~90%)${NC} — 解锁态高负载均衡档"
     echo -e "  [4] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 3080 ]]; then
     local w1=$(clamp_w 255 "$mn" "$mx") w2=$(clamp_w 270 "$mn" "$mx") w3=$(clamp_w 290 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${w3}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 3080 (出处: ComputerBase 实测)】${NC}"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 3080 (出处: ComputerBase 实测)]${NC}"
     echo -e "  ${GRN}[1] ${w1}W (~80%)${NC} — 低温静音档"
-    echo -e "  ${CYN}[2] ${w2}W (~84%)${NC} — 👑 ComputerBase 实测甜点：降 50W+，仅掉约 4–6% 性能"
+    echo -e "  ${CYN}[2] ${w2}W (~84%)${NC} — ComputerBase 实测甜点：降 50W+，仅掉约 4–6% 性能"
     echo -e "  ${YEL}[3] ${w3}W (~90%)${NC} — 解锁态高负载均衡档"
     echo -e "  [4] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 3070\ Ti ]]; then
     local w1=$(clamp_w 220 "$mn" "$mx") w2=$(clamp_w 240 "$mn" "$mx") w3=$(clamp_w 260 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${w3}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 3070 Ti (出处: TechPowerUp / ComputerBase)】${NC}"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 3070 Ti (出处: TechPowerUp / ComputerBase)]${NC}"
     echo -e "  ${GRN}[1] ${w1}W (~76%)${NC} — 极致低温压制 GDDR6X 发热"
-    echo -e "  ${CYN}[2] ${w2}W (~83%)${NC} — 👑 公开公认甜点：大幅省电降噪"
+    echo -e "  ${CYN}[2] ${w2}W (~83%)${NC} — 公开公认甜点：大幅省电降噪"
     echo -e "  ${YEL}[3] ${w3}W (~90%)${NC} — 高负载均衡档"
     echo -e "  [4] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 3070 ]]; then
     local w1=$(clamp_w 175 "$mn" "$mx") w2=$(clamp_w 195 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 3070 (出处: ComputerBase)】${NC}"
-    echo -e "  ${CYN}[1] ${w1}W (~80%)${NC} — 👑 公开公认甜点：静音低温高效"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 3070 (出处: ComputerBase)]${NC}"
+    echo -e "  ${CYN}[1] ${w1}W (~80%)${NC} — 公开公认甜点：静音低温高效"
     echo -e "  ${YEL}[2] ${w2}W (~89%)${NC} — 解锁态均衡档"
     echo -e "  [3] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 3060\ Ti ]]; then
     local w1=$(clamp_w 160 "$mn" "$mx") w2=$(clamp_w 180 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 3060 Ti (出处: ComputerBase)】${NC}"
-    echo -e "  ${CYN}[1] ${w1}W (80%)${NC}  — 👑 公开公认甜点：低温省电"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 3060 Ti (出处: ComputerBase)]${NC}"
+    echo -e "  ${CYN}[1] ${w1}W (80%)${NC}  — 公开公认甜点：低温省电"
     echo -e "  ${YEL}[2] ${w2}W (90%)${NC}  — 解锁态均衡档"
     echo -e "  [3] ${def}W        — 恢复出厂默认功耗上限"
   elif [[ "${name}" =~ 3060 ]]; then
     local w1=$(clamp_w 135 "$mn" "$mx") w2=$(clamp_w 150 "$mn" "$mx")
     PRESETS=("${w1}" "${w2}" "${def}")
-    echo -e "  ${BLD}${CYN}【公开权威媒体实测参考 · RTX 3060 12G (出处: ComputerBase)】${NC}"
-    echo -e "  ${CYN}[1] ${w1}W (~79%)${NC} — 👑 静音省电甜点"
+    echo -e "  ${BLD}${CYN}[公开评测参考 · RTX 3060 12G (出处: ComputerBase)]${NC}"
+    echo -e "  ${CYN}[1] ${w1}W (~79%)${NC} — 静音省电甜点"
     echo -e "  ${YEL}[2] ${w2}W (~88%)${NC} — 解锁态均衡档"
     echo -e "  [3] ${def}W        — 恢复出厂默认功耗上限"
   else
     PRESETS=("${def}")
-    echo -e "  ${YEL}【严谨声明】当前型号 (${name}) 尚未收录精扫实测数据，本工具绝不瞎猜编造甜点！${NC}"
-    echo -e "  请直接使用 [9] 自定义输入官方允许范围 [${mn}W ~ ${mx}W] 内的瓦数实测对比（一般建议从 80%–85% 试起）。"
+    echo -e "  ${YEL}[提示] 当前型号 (${name}) 暂无预设数据，请通过 [9] 手动输入测试。${NC}"
+    echo -e "  官方允许范围: [${mn}W ~ ${mx}W]（未收录型号可从默认值的 80%–85% 试起）。"
     echo -e "  [1] ${def}W — 恢复出厂默认功耗上限"
   fi
 
@@ -656,7 +657,7 @@ action_toggle_persistent_boot() {
       dmsg=$(run_root dmesg 2>/dev/null || true)
       if ! echo "${dmsg}" | grep -qE "gpu_unlock: (unlocked|already unlocked)"; then
         echo -e "${RED}[安全门禁拦截] 当前本次开机未检测到 gpu_unlock 成功解锁记录！${NC}"
-        echo -e "  出于防翻车原则，必须先通过 [3] 完成至少一次冷启单次解锁并验真成功，才能开启常驻默认！"
+        echo -e "  出于防异常原则，必须先通过 [3] 完成至少一次冷启单次解锁并验真成功，才能开启常驻默认！"
         return 1
       fi
       if echo "${dmsg}" | grep -qi "NVRM: Xid"; then
@@ -693,15 +694,15 @@ fi
 
 while true; do
   echo -e "\n${BLD}${CYN}╔════════════════════════════════════════════════════════════════╗${NC}"
-  echo -e "${BLD}${CYN}║   rtx-sweetspot-kit · Ubuntu 全系 N 卡甜点功耗 & 安全解锁工具   ║${NC}"
-  echo -e "${BLD}${CYN}║                  卓伦的AI折腾记 · 开源实测版                    ║${NC}"
+  echo -e "${BLD}${CYN}║        rtx-sweetspot-kit · NVIDIA RTX 功耗调节与算力解锁        ║${NC}"
+  echo -e "${BLD}${CYN}║             Ubuntu / Debian · MIT Open-Source                  ║${NC}"
   echo -e "${BLD}${CYN}╚════════════════════════════════════════════════════════════════╝${NC}"
-  echo "  [1] 全卡硬件与系统安全前置体检（多卡识别 / 精确 PCI / 支持级别）"
-  echo "  [2] 官方甜点功耗墙一键调节（4090 实测 380/390/400W + 主流卡公开参考）"
-  echo "  [3] 安装严格单次安全算力解锁（RTX 30/40 全系分级支持 · 断电即还原）"
-  echo "  [4] 解锁状态 3 步硬件验真（dmesg + fmla32 寄存器 + 功耗）"
-  echo "  [5] 一键彻底卸载并恢复原厂系统"
-  echo "  [6] 切换默认启动模式（验证稳态后可切「开机常驻解锁」↔「默认原厂」）"
+  echo "  [1] 硬件与系统环境体检（多卡识别 / 精确 PCI / 支持级别）"
+  echo "  [2] 官方功耗墙甜点调节（RTX 4090 实测 380/390/400W + 公开评测参考）"
+  echo "  [3] 安装单次安全算力解锁（RTX 30/40 fmla32 · 不刷 BIOS / 断电还原）"
+  echo "  [4] 解锁状态核验（dmesg + fmla32 寄存器 + 当前功耗墙）"
+  echo "  [5] 一键卸载并恢复原始 GRUB 与默认功耗"
+  echo "  [6] 切换默认启动模式（验真通过后可切「默认解锁」↔「默认原厂」）"
   echo "  [0] 退出"
   read -rp $'\n请输入功能编号 [0-6]: ' opt
   case "${opt}" in

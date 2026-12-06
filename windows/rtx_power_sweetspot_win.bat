@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableDelayedExpansion
-title rtx-sweetspot-kit (Windows 官方甜点功耗助手) · 卓伦的AI折腾记
+title rtx-sweetspot-kit (Windows) · NVIDIA RTX 官方功耗墙调节工具
 
 :: Check Administrator privileges
 net session >nul 2>&1
@@ -35,8 +35,8 @@ for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "[int][double]
 for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "[int][double](nvidia-smi --query-gpu=power.max_limit --format=csv,noheader,nounits | Select-Object -First 1)"`) do set "PL_MAX=%%i"
 
 echo ========================================================================
-echo   rtx-sweetspot-kit (Windows 版) · 官方甜点功耗一键助手 (零瞎猜严谨版)
-echo   开源制作：卓伦的AI折腾记 (MIT License)
+echo   rtx-sweetspot-kit (Windows) · NVIDIA RTX 官方功耗墙调节工具
+echo   MIT License · 基于 nvidia-smi -pl（不刷 BIOS / 不改引导 / 不影响反作弊）
 echo ========================================================================
 echo   显卡型号  : !GPU_NAME!
 echo   驱动版本  : !GPU_DRV!
@@ -63,23 +63,23 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "4090" >nul
 if !errorlevel! equ 0 (
     set "P1=380" & set "P2=390" & set "P3=400" & set "P4=!PL_DEF!"
-    echo   [卓伦实机 0.5s BAR0 精测三档甜点 · RTX 4090]
-    echo   [1] 380W -- 极限省电低温王 (解锁+21.9%% ^| 省电29.3%% ^| 稳态热点P95 79C ^| 显存53.5C)
-    echo               档差: 比390W慢5.5s，热点凉1.3C，耗电再省0.08Wh
-    echo   [2] 390W -- 零代价平衡甜点 (解锁+24.5%% ^| 省电29.1%% ^| 稳态热点P95 80C ^| 显存53.7C)
-    echo               档差: 比380W快5.5s(显存仅+0.2C)；比400W慢4.5s(稳态凉1.5C)
-    echo   [3] 400W -- 单卡主力平衡王 (解锁+26.6%% ^| 省电28.1%% ^| 稳态热点P95 81C ^| 大模型0掉速)
-    echo               档差: 距450W仅差7秒；400-^>450W多烧42W效率暴跌4.5倍
-    echo   [4] !PL_DEF!W -- 恢复出厂默认功耗上限  (未解锁原厂4090可按[9]输350W)
+    echo   [本机实测数据 · RTX 4090 (解锁态对比原厂 450W, T8 BF16 工作流)]
+    echo   [1] 380W -- 低能耗/低温优先 (提速+21.9%% ^| 耗电-29.3%% ^| 稳态热点P95 79C ^| 显存53.5C)
+    echo               对比: 较390W慢5.5s，热点低1.3C，耗电少0.08Wh
+    echo   [2] 390W -- 均衡折中档     (提速+24.5%% ^| 耗电-29.1%% ^| 稳态热点P95 80C ^| 显存53.7C)
+    echo               对比: 较380W快5.5s(显存+0.2C)；较400W慢4.5s(稳态低1.5C)
+    echo   [3] 400W -- 高吞吐均衡档   (提速+26.6%% ^| 耗电-28.1%% ^| 稳态热点P95 81C ^| 量化LLM无损)
+    echo               对比: 距450W仅差7.2s；400-^>450W增耗41.7W边际效率降至0.17 s/W
+    echo   [4] !PL_DEF!W -- 恢复出厂默认功耗上限 (未解锁原厂4090公开测试常用350W，按[9]自定义)
     goto SHOW_COMMON
 )
 
 echo !GPU_NAME! | findstr /i "5090" >nul
 if !errorlevel! equ 0 (
     set "P1=400" & set "P2=460" & set "P3=515" & set "P4=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 5090 / 5090 D (出处: der8auer / TechPowerUp)]
+    echo   [公开评测参考 · RTX 5090 / 5090 D (出处: der8auer / TechPowerUp)]
     echo   [1] 400W ^(70%%^) -- 功耗降22-27%%，性能约降7-12%%，极致保护12V-2x6接口
-    echo   [2] 460W ^(80%%^) -- 公开公认主力甜点：功耗降约17%%，性能仅降约5%%
+    echo   [2] 460W ^(80%%^) -- 公开评测常用甜点：功耗降约17%%，性能仅降约5%%
     echo   [3] 515W ^(90%%^) -- 轻度减负：功耗降约7%%，性能仅降约2%%
     echo   [4] !PL_DEF!W      -- 恢复出厂默认功耗上限
     goto SHOW_COMMON
@@ -88,7 +88,7 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "5080" >nul
 if !errorlevel! equ 0 (
     set "P1=300" & set "P2=325" & set "P3=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 5080 (出处: TechPowerUp)]
+    echo   [公开评测参考 · RTX 5080 (出处: TechPowerUp)]
     echo   [1] 300W ^(83%%^) -- 低温静音轻度减负
     echo   [2] 325W ^(90%%^) -- 高性能微调减负
     echo   [3] !PL_DEF!W      -- 恢复出厂默认功耗上限
@@ -98,7 +98,7 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "5070 Ti" >nul
 if !errorlevel! equ 0 (
     set "P1=240" & set "P2=265" & set "P3=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 5070 Ti (出处: TechPowerUp)]
+    echo   [公开评测参考 · RTX 5070 Ti (出处: TechPowerUp)]
     echo   [1] 240W ^(80%%^) -- 低温高能效甜点
     echo   [2] 265W ^(88%%^) -- 均衡高性能轻度减负
     echo   [3] !PL_DEF!W      -- 恢复出厂默认功耗上限
@@ -108,9 +108,9 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "4080" >nul
 if !errorlevel! equ 0 (
     set "P1=225" & set "P2=255" & set "P3=285" & set "P4=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 4080 / 4080S (出处: ComputerBase / TechPowerUp)]
+    echo   [公开评测参考 · RTX 4080 / 4080S (出处: ComputerBase / TechPowerUp)]
     echo   [1] 225W ^(70%%^) -- 极致静音低温，保留约95%%性能
-    echo   [2] 255W ^(80%%^) -- 公开公认甜点：降65W，保留95-97%%性能
+    echo   [2] 255W ^(80%%^) -- 公开评测常用甜点：降65W，保留95-97%%性能
     echo   [3] 285W ^(89%%^) -- 高负载均衡档，几乎零损失
     echo   [4] !PL_DEF!W      -- 恢复出厂默认功耗上限
     goto SHOW_COMMON
@@ -119,9 +119,9 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "4070 Ti" >nul
 if !errorlevel! equ 0 (
     set "P1=200" & set "P2=215" & set "P3=245" & set "P4=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 4070 Ti / Ti S (出处: ComputerBase / Igor's LAB)]
+    echo   [公开评测参考 · RTX 4070 Ti / Ti S (出处: ComputerBase / Igor's LAB)]
     echo   [1] 200W ^(70%%^) -- 极致静音低温
-    echo   [2] 215W ^(75%%^) -- 公开公认甜点：保留95-98%%性能
+    echo   [2] 215W ^(75%%^) -- 公开评测常用甜点：保留95-98%%性能
     echo   [3] 245W ^(86%%^) -- 高负载均衡档
     echo   [4] !PL_DEF!W      -- 恢复出厂默认功耗上限
     goto SHOW_COMMON
@@ -130,9 +130,9 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "4070 SUPER" >nul
 if !errorlevel! equ 0 (
     set "P1=160" & set "P2=175" & set "P3=195" & set "P4=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 4070 SUPER (出处: ComputerBase / TechPowerUp)]
+    echo   [公开评测参考 · RTX 4070 SUPER (出处: ComputerBase / TechPowerUp)]
     echo   [1] 160W ^(73%%^) -- 极致低温省电
-    echo   [2] 175W ^(80%%^) -- 公开公认甜点：降45W，几乎无感掉速
+    echo   [2] 175W ^(80%%^) -- 公开评测常用甜点：降45W，几乎无感掉速
     echo   [3] 195W ^(89%%^) -- 高负载均衡档
     echo   [4] !PL_DEF!W      -- 恢复出厂默认功耗上限
     goto SHOW_COMMON
@@ -141,9 +141,9 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "4070" >nul
 if !errorlevel! equ 0 (
     set "P1=150" & set "P2=160" & set "P3=180" & set "P4=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 4070 (出处: ComputerBase / TechPowerUp)]
+    echo   [公开评测参考 · RTX 4070 (出处: ComputerBase / TechPowerUp)]
     echo   [1] 150W ^(75%%^) -- 极致低温静音
-    echo   [2] 160W ^(80%%^) -- 公开公认甜点：降40W，几乎零损失
+    echo   [2] 160W ^(80%%^) -- 公开评测常用甜点：降40W，几乎零损失
     echo   [3] 180W ^(90%%^) -- 均衡高速档
     echo   [4] !PL_DEF!W      -- 恢复出厂默认功耗上限
     goto SHOW_COMMON
@@ -152,9 +152,9 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "4060 Ti" >nul
 if !errorlevel! equ 0 (
     set "P1=115" & set "P2=128" & set "P3=145" & set "P4=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 4060 Ti 8G/16G (出处: ComputerBase / TechPowerUp)]
+    echo   [公开评测参考 · RTX 4060 Ti 8G/16G (出处: ComputerBase / TechPowerUp)]
     echo   [1] 115W ^(70%%^) -- 极致低温静音
-    echo   [2] 128W ^(80%%^) -- 公开公认甜点：能效最高，几乎满血性能
+    echo   [2] 128W ^(80%%^) -- 公开评测常用甜点：能效最高，几乎满血性能
     echo   [3] 145W ^(90%%^) -- 高负载均衡档
     echo   [4] !PL_DEF!W      -- 恢复出厂默认功耗上限
     goto SHOW_COMMON
@@ -163,7 +163,7 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "4060" >nul
 if !errorlevel! equ 0 (
     set "P1=95" & set "P2=105" & set "P3=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 4060 (出处: ComputerBase / Igor's LAB)]
+    echo   [公开评测参考 · RTX 4060 (出处: ComputerBase / Igor's LAB)]
     echo   [1] 95W  ^(83%%^) -- 轻度静音省电甜点
     echo   [2] 105W ^(91%%^) -- 微调均衡档
     echo   [3] !PL_DEF!W      -- 恢复出厂默认功耗上限
@@ -173,9 +173,9 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "3090 Ti" >nul
 if !errorlevel! equ 0 (
     set "P1=315" & set "P2=350" & set "P3=385" & set "P4=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 3090 Ti (出处: TechPowerUp / Igor's LAB)]
+    echo   [公开评测参考 · RTX 3090 Ti (出处: TechPowerUp / Igor's LAB)]
     echo   [1] 315W ^(70%%^) -- 大幅压制核心与显存发热
-    echo   [2] 350W ^(78%%^) -- 公开公认甜点：降100W，防热降频接近满血
+    echo   [2] 350W ^(78%%^) -- 公开评测常用甜点：降100W，防热降频接近满血
     echo   [3] 385W ^(86%%^) -- 高负载均衡档
     echo   [4] !PL_DEF!W      -- 恢复出厂默认功耗上限
     goto SHOW_COMMON
@@ -184,8 +184,8 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "3090" >nul
 if !errorlevel! equ 0 (
     set "P1=280" & set "P2=300" & set "P3=315" & set "P4=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 3090 (出处: TechPowerUp / Igor's LAB)]
-    echo   [1] 280W ^(80%%^) -- 公开公认甜点：保留93-96%%性能，显著压制背面GDDR6X高温
+    echo   [公开评测参考 · RTX 3090 (出处: TechPowerUp / Igor's LAB)]
+    echo   [1] 280W ^(80%%^) -- 公开评测常用甜点：保留93-96%%性能，显著压制背面GDDR6X高温
     echo   [2] 300W ^(86%%^) -- 均衡防降频档
     echo   [3] 315W ^(90%%^) -- 偏速度轻度减负档
     echo   [4] !PL_DEF!W      -- 恢复出厂默认功耗上限
@@ -195,9 +195,9 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "3080 Ti" >nul
 if !errorlevel! equ 0 (
     set "P1=275" & set "P2=295" & set "P3=315" & set "P4=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 3080 Ti (出处: ComputerBase / TechPowerUp)]
+    echo   [公开评测参考 · RTX 3080 Ti (出处: ComputerBase / TechPowerUp)]
     echo   [1] 275W ^(79%%^) -- 低温护显存档
-    echo   [2] 295W ^(84%%^) -- 公开公认甜点：大幅降温静音，保留约95%%性能
+    echo   [2] 295W ^(84%%^) -- 公开评测常用甜点：大幅降温静音，保留约95%%性能
     echo   [3] 315W ^(90%%^) -- 高负载均衡档
     echo   [4] !PL_DEF!W      -- 恢复出厂默认功耗上限
     goto SHOW_COMMON
@@ -206,7 +206,7 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "3080" >nul
 if !errorlevel! equ 0 (
     set "P1=255" & set "P2=270" & set "P3=290" & set "P4=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 3080 (出处: ComputerBase 实测)]
+    echo   [公开评测参考 · RTX 3080 (出处: ComputerBase 实测)]
     echo   [1] 255W ^(80%%^) -- 低温静音档
     echo   [2] 270W ^(84%%^) -- ComputerBase实测甜点：降50W+仅掉约4-6%%性能
     echo   [3] 290W ^(90%%^) -- 高负载均衡档
@@ -217,9 +217,9 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "3070 Ti" >nul
 if !errorlevel! equ 0 (
     set "P1=220" & set "P2=240" & set "P3=260" & set "P4=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 3070 Ti (出处: TechPowerUp / ComputerBase)]
+    echo   [公开评测参考 · RTX 3070 Ti (出处: TechPowerUp / ComputerBase)]
     echo   [1] 220W ^(76%%^) -- 极致低温压制GDDR6X发热
-    echo   [2] 240W ^(83%%^) -- 公开公认甜点：大幅省电降噪
+    echo   [2] 240W ^(83%%^) -- 公开评测常用甜点：大幅省电降噪
     echo   [3] 260W ^(90%%^) -- 高负载均衡档
     echo   [4] !PL_DEF!W      -- 恢复出厂默认功耗上限
     goto SHOW_COMMON
@@ -228,8 +228,8 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "3070" >nul
 if !errorlevel! equ 0 (
     set "P1=175" & set "P2=195" & set "P3=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 3070 (出处: ComputerBase)]
-    echo   [1] 175W ^(80%%^) -- 公开公认甜点：静音低温高效
+    echo   [公开评测参考 · RTX 3070 (出处: ComputerBase)]
+    echo   [1] 175W ^(80%%^) -- 公开评测常用甜点：静音低温高效
     echo   [2] 195W ^(89%%^) -- 均衡高速档
     echo   [3] !PL_DEF!W      -- 恢复出厂默认功耗上限
     goto SHOW_COMMON
@@ -238,8 +238,8 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "3060 Ti" >nul
 if !errorlevel! equ 0 (
     set "P1=160" & set "P2=180" & set "P3=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 3060 Ti (出处: ComputerBase)]
-    echo   [1] 160W ^(80%%^) -- 公开公认甜点：低温省电
+    echo   [公开评测参考 · RTX 3060 Ti (出处: ComputerBase)]
+    echo   [1] 160W ^(80%%^) -- 公开评测常用甜点：低温省电
     echo   [2] 180W ^(90%%^) -- 均衡档
     echo   [3] !PL_DEF!W      -- 恢复出厂默认功耗上限
     goto SHOW_COMMON
@@ -248,7 +248,7 @@ if !errorlevel! equ 0 (
 echo !GPU_NAME! | findstr /i "3060" >nul
 if !errorlevel! equ 0 (
     set "P1=135" & set "P2=150" & set "P3=!PL_DEF!"
-    echo   [公开权威实测参考 · RTX 3060 12G (出处: ComputerBase)]
+    echo   [公开评测参考 · RTX 3060 12G (出处: ComputerBase)]
     echo   [1] 135W ^(79%%^) -- 静音省电甜点
     echo   [2] 150W ^(88%%^) -- 均衡档
     echo   [3] !PL_DEF!W      -- 恢复出厂默认功耗上限
@@ -256,8 +256,7 @@ if !errorlevel! equ 0 (
 )
 
 set "P1=!PL_DEF!"
-echo   [严谨声明] 当前型号 (!GPU_NAME!) 尚未收录精扫实测数据，绝不瞎猜编造甜点！
-echo   请使用 [9] 自定义输入官方允许范围 [!PL_MIN!W ~ !PL_MAX!W] 内瓦数自行实测 (通常从80%%试起)。
+echo   [提示] 当前型号 (!GPU_NAME!) 暂无预设数据，请通过 [9] 在 [!PL_MIN!W ~ !PL_MAX!W] 范围内手动输入测试。
 echo   [1] !PL_DEF!W -- 恢复出厂默认功耗上限
 
 :SHOW_COMMON
