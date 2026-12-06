@@ -6,6 +6,13 @@
 
 **A practical toolkit for NVIDIA GeForce RTX GPUs: official power-limit sweet-spot tuning across RTX 30/40/50 (Linux & Windows), plus a safe one-shot `fmla32` Tensor Core unlock wrapper for RTX 30/40 on Ubuntu/Debian.**
 
+### Platform Support Matrix (Works on Both Windows & Linux)
+
+| Operating System | Official Power-Limit Tuning (`nvidia-smi -pl`) | `fmla32` Tensor Core Unlock (~2× FP32-Acc) |
+| :--- | :--- | :--- |
+| **Windows 10 / 11** | **Fully Supported** (`windows/rtx_power_sweetspot_win.bat` — 19 built-in RTX 30/40/50 models, optional startup Task Scheduler, live monitor; no bootloader changes, anti-cheat safe) | **Not Included Here** (Windows pre-boot UEFI unlocks require disabling Secure Boot and modifying EFI boot entries, risking BitLocker recovery lockouts and kernel anti-cheat conflicts; use a dedicated Linux install if Tensor unlock is needed) |
+| **Ubuntu / Debian** | **Fully Supported** (`linux/rtx_sweetspot_kit.sh` option `[2]`, optional `systemd` persistence) | **Fully Supported** (tiered one-shot safe unlock for RTX 30/40 + optional `[6]` persistent default toggle) |
+
 ---
 
 ## What It Does & Where the ~2× Compute Gain Applies
@@ -98,6 +105,20 @@ Read-only CLI flags: `bash linux/rtx_sweetspot_kit.sh --check` (preflight) | `ba
 1. Download or clone the repo, then right-click **`windows\rtx_power_sweetspot_win.bat` → Run as Administrator**.
 2. Choose a preset or custom wattage, with optional Task Scheduler boot persistence and live monitor.
 3. Windows pre-boot UEFI unlock is intentionally omitted because disabling Secure Boot and modifying EFI boot entries can trigger BitLocker recovery locks and kernel anti-cheat conflicts.
+
+---
+
+## Risk Assessment & Why Pairing Unlock with Power Limiting Matters
+
+1. **Sustained Power-Wall Saturation After Unlock**:
+   - Once `fmla32` is unlocked, sustained BF16 workloads raise `SW Power Cap` engagement from `32%–55%` to `95%–99%`, holding the VRM and 12VHPWR connector near continuous peak current.
+   - Pushing from `400W → 450W` consumes `+41.7W`, raises steady-state hotspot by `+5.4°C` and VRAM by `+3.1°C`, yet saves only `7.2s` (`2.7%`), representing a sharp drop in marginal efficiency.
+2. **Hardware Longevity & Datacenter Practice**:
+   - Connector and VRM resistive heating scales with current squared ($I^2 R$). Capping `450W → 380–400W` cuts input current by `~12%–16%`, reducing connector/VRM thermal dissipation by `~22%–29%` while keeping the die at lower V/F operating points.
+   - Because `nvidia-smi -pl` follows the factory-validated V/F curve, it avoids manual undervolting instability. Running consumer RTX 4090s at `75%–85%` power limits to reduce thermal cycling and connector stress is standard 24/7 operational practice across multi-GPU workstations and compute hosts (e.g., Vast.ai / RunPod nodes).
+3. **Important Risk Boundaries**:
+   - **Physical cable hygiene still comes first**: Lowering power limits widens thermal margins, but **cannot prevent melting caused by loose seating, sharp bends, or faulty 12VHPWR / 12V-2x6 adapters**.
+   - **OS/kernel maintenance**: The Linux `fmla32` unlock relies on an early initramfs kernel module and pinned firmware assets. Unattended Ubuntu kernel or NVIDIA driver upgrades can break matching. Validate with one-shot boot first; if enabling persistent unlock (`[6]`), pin your kernel/driver (`apt-mark hold`) or re-run `[3]` after kernel updates, and always retain the stock GRUB rescue entry.
 
 ---
 
