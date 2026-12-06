@@ -1,0 +1,53 @@
+name: 📊 提交你的显卡实测数据 (Community Benchmark)
+description: 用本工具测完你的 RTX 30/40/50 显卡后，欢迎把实机数据提交到社区实测榜，帮更多机主找到精准甜点！
+title: "[实测提交] 显卡型号 + 系统 + 解锁/甜点功耗实测"
+labels: ["benchmark-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢贡献一手实测数据！审核核验后你的数据和 GitHub ID 将收录进本仓库 `community_benchmarks/` 与首页实测榜，帮更多同型号显卡玩家少走弯路！
+  - type: input
+    id: gpu_model
+    attributes:
+      label: 显卡具体型号 & 显存（含品牌/是否魔改）
+      placeholder: 例如：RTX 4090 24G 猛禽 / RTX 3090 24G 涡轮 / RTX 4080 SUPER 16G / RTX 5090 D 32G
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 系统环境（OS + 内核 + NVIDIA 驱动版本）
+      placeholder: 例如：Ubuntu 24.04 | kernel 6.8.0 | NVIDIA 570.124 | 或 Windows 11 24H2
+    validations:
+      required: true
+  - type: dropdown
+    id: unlock_status
+    attributes:
+      label: 算力解锁状态 (Linux)
+      options:
+        - 已成功解锁 (fmla32=0 且 0 Xid 报错)
+        - 仅测试官方甜点功耗墙 (未解锁 / Windows / 50系)
+        - 实验型号测试遇到异常 (请在下方贴出 dmesg 日志)
+    validations:
+      required: true
+  - type: textarea
+    id: bench_data
+    attributes:
+      label: 实测数据对比（原厂 vs 解锁 / 不同功耗档）
+      description: 建议填清测试工作流（如 ComfyUI Wan/H3/Flux、PyTorch 训练、本地大模型等）、耗时、功耗、稳态温度
+      placeholder: |
+        - 测试工作流：例如 ComfyUI Flux / Wan2.2 / MiniMax H3 / PyTorch LoRA
+        - 原厂默认功耗 (xxxW)：耗时 xxx 秒，稳态核心 xx°C / 热点 xx°C / 显存 xx°C
+        - 甜点功耗档 1 (xxxW)：耗时 xxx 秒，稳态核心 xx°C / 热点 xx°C / 显存 xx°C
+        - 甜点功耗档 2 (xxxW)：耗时 xxx 秒，稳态核心 xx°C / 热点 xx°C / 显存 xx°C
+        - 热重启 reboot 是否保持解锁：是 / 否 / 未测
+    validations:
+      required: true
+  - type: textarea
+    id: verify_log
+    attributes:
+      label: 验真输出或截图（可选，强烈建议粘贴 `bash linux/rtx_sweetspot_kit.sh --verify` 结果）
+      placeholder: 粘贴 nvidia-smi / fmla32 读数 / 监控截图
+    validations:
+      required: false
