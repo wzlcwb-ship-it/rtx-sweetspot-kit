@@ -3,3 +3,6 @@ Thumbs.db
 *.tmp
 *.log
 __pycache__/
+windows/nv-uefi-unlocker/
+windows/downloads/
+windows/ssdiag*.exe

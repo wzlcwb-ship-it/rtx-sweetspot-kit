@@ -4,14 +4,14 @@
   <b>简体中文</b> | <b><a href="README_EN.md">English</a></b>
 </p>
 
-**面向 NVIDIA GeForce RTX 显卡的实用工具集：提供全系 RTX 30/40/50 官方功耗墙甜点调节（Linux / Windows），以及 Ubuntu/Debian 下 RTX 30/40 系 `fmla32` 张量算力安全解锁与回滚封装。**
+**面向 NVIDIA GeForce RTX 显卡的实用工具集：提供全系 RTX 30/40/50 官方功耗墙甜点调节（Linux / Windows），以及 Linux（Ubuntu/Debian）与 Windows（USB UEFI 预驱动）双端 `fmla32` 张量算力安全解锁封装。**
 
-### 平台支持速查（Windows 与 Linux 均可使用）
+### 平台支持速查（Windows 与 Linux 均可一站式使用）
 
 | 操作系统 | 官方功耗墙甜点调节 (`nvidia-smi -pl`) | `fmla32` 张量算力解锁（FP32 累加 ~2×） |
 | :--- | :--- | :--- |
-| **Windows 10 / 11** | **完整支持**（直接运行 `windows/rtx_power_sweetspot_win.bat`，内置 19 款 RTX 30/40/50，支持开机计划任务与实时监控；不改引导、不影响反作弊） | **本仓库暂不集成**（Windows pre-boot UEFI 解锁需关闭 Secure Boot 并改动 EFI，存在 BitLocker 恢复锁盘与内核反作弊冲突风险；如有算力解锁需求建议使用独立 Linux 系统） |
-| **Ubuntu / Debian** | **完整支持**（`linux/rtx_sweetspot_kit.sh` 菜单 `[2]`，支持 systemd 开机自启） | **完整支持**（RTX 30/40 分级单次安全解锁 + 可选 `[6]` 常驻切换） |
+| **Windows 10 / 11** | **完整支持**（直接运行 `windows/rtx_power_sweetspot_win.bat`，内置 19 款 RTX 30/40/50，支持开机计划任务与实时监控；不改引导、不影响反作弊） | **一站式助手封装**（运行 `windows/rtx_unlock_win_helper.bat` 或详见 [`windows/README.md`](windows/README.md)：自动体检显卡/UEFI/Secure Boot/BitLocker，一键下载并 SHA-256 校验上游 [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker) 制作 FAT32 启动 U 盘；不刷 VBIOS、不改系统 ESP、拔 U 盘断电即还原） |
+| **Ubuntu / Debian** | **完整支持**（`linux/rtx_sweetspot_kit.sh` 菜单 `[2]`，支持 systemd 开机自启） | **完整支持**（`linux/rtx_sweetspot_kit.sh` 封装 `JustAResearcher/gpu-unlock-ada`，RTX 30/40 分级单次安全解锁 + 可选 `[6]` 常驻切换） |
 
 ---
 
@@ -100,10 +100,12 @@ bash linux/rtx_sweetspot_kit.sh
 ```
 只读诊断命令：`bash linux/rtx_sweetspot_kit.sh --check`（硬件体检）｜ `bash linux/rtx_sweetspot_kit.sh --verify`（解锁状态核验）。
 
-### Windows 10 / 11（官方功耗墙调节）
-1. 下载仓库并右键以**管理员身份运行** `windows\rtx_power_sweetspot_win.bat`。
-2. 根据识别出的型号选择预设档位或自定义瓦数，按需启用开机计划任务与实时监控。
-3. 本仓库暂不提供 Windows pre-boot UEFI 解锁脚本（需关闭 Secure Boot 并修改 EFI 引导，存在触发 BitLocker 恢复锁定与内核级反作弊拦截的风险）。
+### Windows 10 / 11（功耗墙调节 + 算力解锁一站式入口）
+1. **仅需降功耗 / 降温 / 护卡（全系 RTX 30/40/50，游戏反作弊安全）**：
+   - 下载仓库并右键以**管理员身份运行** `windows\rtx_power_sweetspot_win.bat`，选择预设档位或自定义瓦数即可。
+2. **需要 Windows 算力解锁（GTX 16 / RTX 20 / 30 / 40，U 盘 UEFI 引导）**：
+   - 双击运行 `windows\rtx_unlock_win_helper.bat`（或在功耗工具菜单中选 `[6]`），按菜单依次完成：**`[1]` 只读硬件/Secure Boot/BitLocker 体检 → `[2]` 一键下载并 SHA-256 校验上游 [`nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker) (`v2.2.1`) → `[3]` 启动上游 `make-usbroot.ps1` 制作 FAT32 启动 U 盘 → 重启从 U 盘引导解锁 → `[5]` 搭配甜点功耗墙**。
+   - 完整步骤与 BitLocker / Secure Boot / 反作弊安全须知见 [`windows/README.md`](windows/README.md)。
 
 ---
 
@@ -147,5 +149,6 @@ bash linux/rtx_sweetspot_kit.sh
 ## 许可协议与致谢
 
 - 本仓库脚本、文档与测试数据采用 **MIT License**。
-- Linux `fmla32` 解锁依赖上游开源项目 [`JustAResearcher/gpu-unlock-ada`](https://github.com/JustAResearcher/gpu-unlock-ada)（GPL-2.0 / MIT）及 [`Zagitta/gpu-unlock`](https://github.com/Zagitta/gpu-unlock)。
+- Linux `fmla32` 解锁封装上游开源项目 [`JustAResearcher/gpu-unlock-ada`](https://github.com/JustAResearcher/gpu-unlock-ada)（GPL-2.0）及 [`Zagitta/gpu-unlock`](https://github.com/Zagitta/gpu-unlock)。
+- Windows UEFI 预驱动算力解锁助手封装上游开源项目 [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker)（`GPL-2.0-only`）；本仓库不分发上游二进制或闭源固件，仅在运行时从官方 GitHub Releases 拉取并执行 SHA-256 校验。
 - 原始测试数据：[`benchmarks/rtx4090_48g/`](benchmarks/rtx4090_48g/) · 详细说明：[`docs/rtx4090_48g_benchmark_notes.md`](docs/rtx4090_48g_benchmark_notes.md)。

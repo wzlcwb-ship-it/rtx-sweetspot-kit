@@ -260,9 +260,10 @@ echo   [提示] 当前型号 (!GPU_NAME!) 暂无预设数据，请通过 [9] 在
 echo   [1] !PL_DEF!W -- 恢复出厂默认功耗上限
 
 :SHOW_COMMON
-echo   [9] 自定义输入目标瓦数 ^(!PL_MIN! ~ !PL_MAX!W^)
+echo   [6] 启动 Windows 算力解锁助手 ^(封装上游 nv-uefi-unlocker U 盘引导 · RTX 20/30/40^)
 echo   [7] 打开实时功耗 / 频率 / 温度监控面板（每秒刷新，按 Ctrl+C 返回）
 echo   [8] 删除开机自动锁功耗计划任务（如曾创建）
+echo   [9] 自定义输入目标瓦数 ^(!PL_MIN! ~ !PL_MAX!W^)
 echo   [0] 退出
 echo.
 set /p "CHOICE=请输入编号: "
@@ -272,6 +273,15 @@ if "%CHOICE%"=="1" if defined P1 set "TARGET=!P1!" & goto APPLY
 if "%CHOICE%"=="2" if defined P2 set "TARGET=!P2!" & goto APPLY
 if "%CHOICE%"=="3" if defined P3 set "TARGET=!P3!" & goto APPLY
 if "%CHOICE%"=="4" if defined P4 set "TARGET=!P4!" & goto APPLY
+if "%CHOICE%"=="6" (
+    if exist "%~dp0rtx_unlock_win_helper.bat" (
+        call "%~dp0rtx_unlock_win_helper.bat"
+    ) else (
+        echo [错误] 未找到 rtx_unlock_win_helper.bat，请确认已完整下载仓库。
+        pause
+    )
+    goto MENU
+)
 if "%CHOICE%"=="9" (
     set /p "TARGET=请输入目标功耗瓦数 (!PL_MIN!-!PL_MAX!): "
     goto APPLY

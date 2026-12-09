@@ -4,14 +4,14 @@
   <b><a href="README.md">简体中文</a></b> | <b>English</b>
 </p>
 
-**A practical toolkit for NVIDIA GeForce RTX GPUs: official power-limit sweet-spot tuning across RTX 30/40/50 (Linux & Windows), plus a safe one-shot `fmla32` Tensor Core unlock wrapper for RTX 30/40 on Ubuntu/Debian.**
+**A practical toolkit for NVIDIA GeForce RTX GPUs: official power-limit sweet-spot tuning across RTX 30/40/50 (Linux & Windows), plus safe `fmla32` Tensor Core unlock wrappers for both Linux (Ubuntu/Debian) and Windows (USB pre-driver UEFI).**
 
-### Platform Support Matrix (Works on Both Windows & Linux)
+### Platform Support Matrix (One-Stop Support for Both Windows & Linux)
 
 | Operating System | Official Power-Limit Tuning (`nvidia-smi -pl`) | `fmla32` Tensor Core Unlock (~2× FP32-Acc) |
 | :--- | :--- | :--- |
-| **Windows 10 / 11** | **Fully Supported** (`windows/rtx_power_sweetspot_win.bat` — 19 built-in RTX 30/40/50 models, optional startup Task Scheduler, live monitor; no bootloader changes, anti-cheat safe) | **Not Included Here** (Windows pre-boot UEFI unlocks require disabling Secure Boot and modifying EFI boot entries, risking BitLocker recovery lockouts and kernel anti-cheat conflicts; use a dedicated Linux install if Tensor unlock is needed) |
-| **Ubuntu / Debian** | **Fully Supported** (`linux/rtx_sweetspot_kit.sh` option `[2]`, optional `systemd` persistence) | **Fully Supported** (tiered one-shot safe unlock for RTX 30/40 + optional `[6]` persistent default toggle) |
+| **Windows 10 / 11** | **Fully Supported** (`windows/rtx_power_sweetspot_win.bat` — 19 built-in RTX 30/40/50 models, optional startup Task Scheduler, live monitor; no bootloader changes, anti-cheat safe) | **One-Stop Helper Wrapper** (`windows/rtx_unlock_win_helper.bat` / [`windows/README.md`](windows/README.md) — runs read-only GPU/UEFI/Secure Boot/BitLocker preflight, downloads & SHA-256-verifies upstream [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker) to build a FAT32 boot USB; no VBIOS flash, no internal ESP edits, cold power-off restores stock) |
+| **Ubuntu / Debian** | **Fully Supported** (`linux/rtx_sweetspot_kit.sh` option `[2]`, optional `systemd` persistence) | **Fully Supported** (`linux/rtx_sweetspot_kit.sh` wraps `JustAResearcher/gpu-unlock-ada`, tiered one-shot safe unlock for RTX 30/40 + optional `[6]` persistent default toggle) |
 
 ---
 
@@ -101,10 +101,12 @@ bash linux/rtx_sweetspot_kit.sh
 ```
 Read-only CLI flags: `bash linux/rtx_sweetspot_kit.sh --check` (preflight) | `bash linux/rtx_sweetspot_kit.sh --verify` (unlock verification).
 
-### Windows 10 / 11 (Power-Limit Tuning Only)
-1. Download or clone the repo, then right-click **`windows\rtx_power_sweetspot_win.bat` → Run as Administrator**.
-2. Choose a preset or custom wattage, with optional Task Scheduler boot persistence and live monitor.
-3. Windows pre-boot UEFI unlock is intentionally omitted because disabling Secure Boot and modifying EFI boot entries can trigger BitLocker recovery locks and kernel anti-cheat conflicts.
+### Windows 10 / 11 (Power-Limit Tuning + One-Stop USB UEFI Unlock Helper)
+1. **Power-limit tuning only (RTX 30/40/50, anti-cheat safe)**:
+   - Download or clone the repo, then right-click **`windows\rtx_power_sweetspot_win.bat` → Run as Administrator**.
+2. **Windows `fmla32` Tensor Core unlock (GTX 16 / RTX 20 / 30 / 40, FAT32 USB UEFI boot)**:
+   - Run **`windows\rtx_unlock_win_helper.bat`** (or choose option `[6]` inside `rtx_power_sweetspot_win.bat`): `[1]` read-only GPU/UEFI/Secure Boot/BitLocker preflight → `[2]` download & SHA-256-verify upstream [`nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker) (`v2.2.1`) → `[3]` run upstream `make-usbroot.ps1` to prepare a FAT32 USB stick → boot once from USB → `[5]` apply sweet-spot power limit.
+   - See [`windows/README.md`](windows/README.md) for full instructions, BitLocker recovery-key reminders, Secure Boot options, and kernel anti-cheat isolation notes.
 
 ---
 
@@ -148,5 +150,6 @@ Only the RTX 4090 48GB results are first-hand bench measurements; presets for th
 ## License & Credits
 
 - Licensed under the **MIT License**.
-- Linux `fmla32` unlock wraps upstream [`JustAResearcher/gpu-unlock-ada`](https://github.com/JustAResearcher/gpu-unlock-ada) (GPL-2.0 / MIT) and [`Zagitta/gpu-unlock`](https://github.com/Zagitta/gpu-unlock).
+- Linux `fmla32` unlock wraps upstream [`JustAResearcher/gpu-unlock-ada`](https://github.com/JustAResearcher/gpu-unlock-ada) (`GPL-2.0`) and [`Zagitta/gpu-unlock`](https://github.com/Zagitta/gpu-unlock).
+- Windows USB pre-driver UEFI unlock helper wraps upstream [`physicsdolphin/nv-uefi-unlocker`](https://github.com/physicsdolphin/nv-uefi-unlocker) (`GPL-2.0-only`); no upstream binaries or proprietary NVIDIA firmware are distributed in this repo—official release assets are downloaded at runtime and strictly verified by SHA-256.
 - Raw datasets: [`benchmarks/rtx4090_48g/`](benchmarks/rtx4090_48g/).
